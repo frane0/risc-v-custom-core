@@ -1,0 +1,16 @@
+db/
+incremental_db/
+output_files/
+simulation/
+work/
+transcript
+vsim.wlf
+*.qws
+*.rpt
+*.summary
+*.smsg
+*.jdi
+*.pin
+*.sof
+*.pof
+*.vcd
