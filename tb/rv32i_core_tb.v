@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 
-module rv32i_core_tb;
+module rv32_core_tb;
 
     localparam [31:0] DATA_BASE = 32'h00001000;
 
@@ -35,7 +35,7 @@ module rv32i_core_tb;
     integer data_write_index;
     integer error_count;
 
-    rv32i_core dut (
+    rv32_core dut (
         .clk(clk),
         .reset(reset),
         .instruction_address(instruction_address),
@@ -454,11 +454,12 @@ module rv32i_core_tb;
         test_traps;
 
         if (error_count == 0)
-            $display("PASS: all RV32I single-cycle tests passed");
+            $display("PASS: all RV32 single-cycle tests passed");
         else
             $display("FAIL: %0d checks failed", error_count);
 
-        $finish;
+        // Let run.do inspect error_count and return a reliable process code.
+        $stop;
     end
 
 endmodule

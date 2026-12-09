@@ -1,6 +1,6 @@
-`include "rv32i_defs.vh"
+`include "rv32_defs.vh"
 
-module rv32i_alu (
+module rv32_alu (
     input  wire [31:0] a,
     input  wire [31:0] b,
     input  wire [3:0]  operation,

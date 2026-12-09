@@ -1,6 +1,6 @@
 module RISC_V_Custom_Core (
     input  wire        CLOCK_50,
-    input  wire [3:0]  KEY,
+    input  wire        KEY0,
     output wire [17:0] LEDR,
     output wire [8:0]  LEDG
 );
@@ -11,6 +11,8 @@ module RISC_V_Custom_Core (
     reg       pass_latched;
     reg       fail_latched;
 
+    wire core_clock;
+    wire pll_locked;
     wire reset;
     wire [31:0] instruction_address;
     wire [31:0] instruction_read_data;
@@ -31,19 +33,29 @@ module RISC_V_Custom_Core (
     wire [4:0]  trace_rd_address;
     wire [31:0] trace_rd_data;
 
-    always @(posedge CLOCK_50 or negedge KEY[0]) begin
-        if (!KEY[0])
-            reset_synchronizer <= 2'b11;
+    core_pll clock_generator (
+        .inclk0(CLOCK_50),
+        .areset(!KEY0),
+        .c0(core_clock),
+        .locked(pll_locked)
+    );
+
+    // Assert reset asynchronously from the push button. Deassert it only
+    // after PLL lock has been sampled on two consecutive core clock edges.
+    always @(posedge core_clock or negedge KEY0) begin
+        if (!KEY0)
+            reset_synchronizer <= 2'b00;
         else
-            reset_synchronizer <= {reset_synchronizer[0], 1'b0};
+            reset_synchronizer <= {reset_synchronizer[0], pll_locked};
     end
 
-    assign reset = reset_synchronizer[1];
+    assign reset = !reset_synchronizer[1];
 
     simple_imem #(
         .WORDS(256),
         .BASE_ADDRESS(32'h00000000),
-        .INIT_FILE("programs/smoke.hex")
+        .INIT_FILE("programs/smoke.hex"),
+        .INIT_WORDS(4)
     ) instruction_memory (
         .address(instruction_address),
         .read_data(instruction_read_data),
@@ -55,7 +67,7 @@ module RISC_V_Custom_Core (
         .BASE_ADDRESS(32'h00001000),
         .INIT_FILE("")
     ) data_memory (
-        .clk(CLOCK_50),
+        .clk(core_clock),
         .address(data_address),
         .write_data(data_write_data),
         .write_strobe(data_write_strobe),
@@ -63,10 +75,10 @@ module RISC_V_Custom_Core (
         .access_fault(data_access_fault)
     );
 
-    rv32i_core #(
+    rv32_core #(
         .RESET_PC(32'h00000000)
     ) core (
-        .clk(CLOCK_50),
+        .clk(core_clock),
         .reset(reset),
         .instruction_address(instruction_address),
         .instruction_read_data(instruction_read_data),
@@ -88,7 +100,7 @@ module RISC_V_Custom_Core (
         .trace_rd_data(trace_rd_data)
     );
 
-    always @(posedge CLOCK_50) begin
+    always @(posedge core_clock) begin
         if (reset) begin
             pass_latched <= 1'b0;
             fail_latched <= 1'b0;

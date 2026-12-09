@@ -1,5 +1,5 @@
-`ifndef RV32I_DEFS_VH
-`define RV32I_DEFS_VH
+`ifndef RV32_DEFS_VH
+`define RV32_DEFS_VH
 
 // ALU operations
 `define ALU_ADD    4'd0

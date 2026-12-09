@@ -1,7 +1,8 @@
 module simple_imem #(
     parameter integer WORDS = 256,
     parameter [31:0] BASE_ADDRESS = 32'h00000000,
-    parameter INIT_FILE = ""
+    parameter INIT_FILE = "",
+    parameter integer INIT_WORDS = WORDS
 ) (
     input  wire [31:0] address,
     output reg  [31:0] read_data,
@@ -16,8 +17,8 @@ module simple_imem #(
         for (i = 0; i < WORDS; i = i + 1)
             memory[i] = 32'h00000013; // ADDI x0, x0, 0
 
-        if (INIT_FILE != "")
-            $readmemh(INIT_FILE, memory);
+        if ((INIT_FILE != "") && (INIT_WORDS > 0))
+            $readmemh(INIT_FILE, memory, 0, INIT_WORDS - 1);
     end
 
     always @(*) begin

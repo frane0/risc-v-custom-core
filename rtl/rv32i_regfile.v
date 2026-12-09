@@ -1,4 +1,4 @@
-module rv32i_regfile (
+module rv32_regfile (
     input  wire        clk,
     input  wire        write_enable,
     input  wire [4:0]  read_addr_1,

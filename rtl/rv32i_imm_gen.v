@@ -1,6 +1,6 @@
-`include "rv32i_defs.vh"
+`include "rv32_defs.vh"
 
-module rv32i_imm_gen (
+module rv32_imm_gen (
     input  wire [31:0] instruction,
     input  wire [2:0]  immediate_select,
     output reg  [31:0] immediate

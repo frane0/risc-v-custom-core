@@ -1,6 +1,6 @@
-`include "rv32i_defs.vh"
+`include "rv32_defs.vh"
 
-module rv32i_core #(
+module rv32_core #(
     parameter [31:0] RESET_PC = 32'h00000000
 ) (
     input  wire        clk,
@@ -86,7 +86,7 @@ module rv32i_core #(
     assign rs2_address = instruction_read_data[24:20];
     assign rd_address  = instruction_read_data[11:7];
 
-    rv32i_decoder decoder (
+    rv32_decoder decoder (
         .instruction(instruction_read_data),
         .illegal_instruction(illegal_instruction),
         .alu_operation(alu_operation),
@@ -107,7 +107,7 @@ module rv32i_core #(
         .breakpoint(breakpoint)
     );
 
-    rv32i_imm_gen immediate_generator (
+    rv32_imm_gen immediate_generator (
         .instruction(instruction_read_data),
         .immediate_select(immediate_select),
         .immediate(immediate)
@@ -124,7 +124,7 @@ module rv32i_core #(
 
     assign alu_operand_b = operand_b_is_immediate ? immediate : rs2_data;
 
-    rv32i_alu alu (
+    rv32_alu alu (
         .a(alu_operand_a),
         .b(alu_operand_b),
         .operation(alu_operation),
@@ -284,7 +284,7 @@ module rv32i_core #(
     assign register_write_commit = register_write && !reset &&
                                    !trap_valid && !trap_event;
 
-    rv32i_regfile register_file (
+    rv32_regfile register_file (
         .clk(clk),
         .write_enable(register_write_commit),
         .read_addr_1(rs1_address),

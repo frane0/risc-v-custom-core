@@ -1,6 +1,6 @@
-`include "rv32i_defs.vh"
+`include "rv32_defs.vh"
 
-module rv32i_decoder (
+module rv32_decoder (
     input  wire [31:0] instruction,
     output reg         illegal_instruction,
     output reg  [3:0]  alu_operation,

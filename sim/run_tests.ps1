@@ -14,7 +14,7 @@ Push-Location $projectRoot
 try {
     & $vsim -c -do "sim/run.do"
     if ($LASTEXITCODE -ne 0) {
-        throw "RV32I regression failed with exit code $LASTEXITCODE"
+        throw "RV32 regression failed with exit code $LASTEXITCODE"
     }
 }
 finally {
