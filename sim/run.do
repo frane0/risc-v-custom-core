@@ -6,12 +6,19 @@ if {[file exists work]} {
 vlib work
 vmap work work
 
-vlog -work work +incdir+rtl \
-    rtl/rv32_alu.v \
-    rtl/rv32_regfile.v \
-    rtl/rv32_imm_gen.v \
-    rtl/rv32_decoder.v \
-    rtl/rv32_core.v \
+vlog -work work +incdir+rtl/include \
+    rtl/core/idex/rv32_alu.v \
+    rtl/core/idex/rv32_regfile.v \
+    rtl/core/idex/rv32_imm_gen.v \
+    rtl/core/idex/rv32_decoder.v \
+    rtl/core/idex/rv32_idex_stage.v \
+    rtl/core/if/rv32_if_stage.v \
+    rtl/core/memwb/rv32_lsu.v \
+    rtl/core/memwb/rv32_memwb_stage.v \
+    rtl/core/rv32_pipe_if_idex.v \
+    rtl/core/rv32_pipe_idex_memwb.v \
+    rtl/core/rv32_hazard_unit.v \
+    rtl/core/rv32_core.v \
     tb/rv32_core_tb.v
 
 vsim -c work.rv32_core_tb

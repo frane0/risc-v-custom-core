@@ -203,7 +203,7 @@ module rv32_core_tb;
             if (register_number == 5'd0)
                 actual_value = 32'd0;
             else
-                actual_value = dut.register_file.registers[register_number];
+                actual_value = dut.idex_stage.register_file.registers[register_number];
 
             if (actual_value !== expected_value) begin
                 $display("FAIL: %s expected=%h actual=%h",
@@ -389,19 +389,19 @@ module rv32_core_tb;
             instruction_memory[0] = 32'h00000013;
             instruction_memory[1] = 32'h00100073;
             apply_reset;
-            run_cycles(3);
+            run_cycles(5);
             expect_trap(32'd3, 32'd4, 32'd4, "EBREAK");
 
             clear_memories;
             instruction_memory[0] = 32'hffffffff;
             apply_reset;
-            run_cycles(2);
+            run_cycles(4);
             expect_trap(32'd2, 32'd0, 32'hffffffff, "illegal instruction");
 
             clear_memories;
             instruction_memory[0] = encode_j(21'd2, 5'd0, 7'b1101111);
             apply_reset;
-            run_cycles(2);
+            run_cycles(4);
             expect_trap(32'd0, 32'd0, 32'd2, "instruction misaligned");
 
             clear_memories;
@@ -409,7 +409,7 @@ module rv32_core_tb;
             instruction_memory[1] = encode_i(12'd1, 5'd1, 3'b000, 5'd1, 7'b0010011);
             instruction_memory[2] = encode_i(12'd0, 5'd1, 3'b010, 5'd2, 7'b0000011);
             apply_reset;
-            run_cycles(4);
+            run_cycles(6);
             expect_trap(32'd4, 32'd8, 32'h00001001, "load misaligned");
 
             clear_memories;
@@ -417,27 +417,27 @@ module rv32_core_tb;
             instruction_memory[1] = encode_i(12'd2, 5'd1, 3'b000, 5'd1, 7'b0010011);
             instruction_memory[2] = encode_s(12'd0, 5'd0, 5'd1, 3'b010, 7'b0100011);
             apply_reset;
-            run_cycles(4);
+            run_cycles(6);
             expect_trap(32'd6, 32'd8, 32'h00001002, "store misaligned");
 
             clear_memories;
             instruction_memory[0] = encode_u(20'h00002, 5'd1, 7'b0110111);
             instruction_memory[1] = encode_i(12'd0, 5'd1, 3'b010, 5'd2, 7'b0000011);
             apply_reset;
-            run_cycles(3);
+            run_cycles(5);
             expect_trap(32'd5, 32'd4, 32'h00002000, "load access fault");
 
             clear_memories;
             instruction_memory[0] = encode_u(20'h00002, 5'd1, 7'b0110111);
             instruction_memory[1] = encode_s(12'd0, 5'd0, 5'd1, 3'b010, 7'b0100011);
             apply_reset;
-            run_cycles(3);
+            run_cycles(5);
             expect_trap(32'd7, 32'd4, 32'h00002000, "store access fault");
 
             clear_memories;
             instruction_memory[0] = encode_j(21'd1024, 5'd0, 7'b1101111);
             apply_reset;
-            run_cycles(3);
+            run_cycles(5);
             expect_trap(32'd1, 32'd1024, 32'd1024, "instruction access fault");
         end
     endtask
@@ -454,7 +454,7 @@ module rv32_core_tb;
         test_traps;
 
         if (error_count == 0)
-            $display("PASS: all RV32 single-cycle tests passed");
+            $display("PASS: all RV32 pipelined tests passed");
         else
             $display("FAIL: %0d checks failed", error_count);
 
