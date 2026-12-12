@@ -19,6 +19,7 @@
 `define IMM_B      3'd2
 `define IMM_U      3'd3
 `define IMM_J      3'd4
+`define IMM_CSR    3'd5
 
 // ALU operand A selection
 `define OPA_RS1    2'd0
@@ -40,5 +41,15 @@
 `define CAUSE_STORE_MISALIGNED  32'd6
 `define CAUSE_STORE_ACCESS      32'd7
 `define CAUSE_ECALL_U           32'd8
+`define CAUSE_ECALL_M           32'd11
+
+// CSR operations, equal to funct3[1:0] of the CSR instructions
+`define CSR_OP_W   2'b01
+`define CSR_OP_S   2'b10
+`define CSR_OP_C   2'b11
+
+// Privilege modes
+`define PRIV_U     2'b00
+`define PRIV_M     2'b11
 
 `endif

@@ -19,6 +19,8 @@ module rv32_idex_stage (
     input  wire        forward_rs1,
     input  wire        forward_rs2,
 
+    input  wire [1:0]  privilege_mode,
+
     // To the hazard unit
     output wire [4:0]  rs1_address,
     output wire [4:0]  rs2_address,
@@ -38,7 +40,11 @@ module rv32_idex_stage (
     output wire        ex_mem_write,
     output wire [1:0]  ex_mem_size,
     output wire        ex_mem_unsigned,
-    output wire [31:0] ex_store_data
+    output wire [31:0] ex_store_data,
+    output wire        ex_csr_enable,
+    output wire [1:0]  ex_csr_op,
+    output wire        ex_csr_write_intent,
+    output wire        ex_mret
 );
 
     wire        illegal_instruction;
@@ -58,6 +64,11 @@ module rv32_idex_stage (
     wire        memory_unsigned;
     wire        environment_call;
     wire        breakpoint;
+    wire        mret;
+    wire        csr_enable;
+    wire [1:0]  csr_op;
+    wire        csr_use_imm;
+    wire        csr_write_intent;
 
     wire [31:0] immediate;
     wire [31:0] regfile_rs1_data;
@@ -100,7 +111,13 @@ module rv32_idex_stage (
         .memory_size(memory_size),
         .memory_unsigned(memory_unsigned),
         .environment_call(environment_call),
-        .breakpoint(breakpoint)
+        .breakpoint(breakpoint),
+        .mret(mret),
+        .csr_enable(csr_enable),
+        .csr_op(csr_op),
+        .csr_use_imm(csr_use_imm),
+        .csr_write_intent(csr_write_intent),
+        .csr_read_intent()
     );
 
     rv32_imm_gen immediate_generator (
@@ -182,7 +199,8 @@ module rv32_idex_stage (
             ex_exc_tval  = idex_pc;
         end else if (environment_call) begin
             ex_exc_valid = 1'b1;
-            ex_exc_cause = `CAUSE_ECALL_U;
+            ex_exc_cause = (privilege_mode == `PRIV_M) ? `CAUSE_ECALL_M
+                                                       : `CAUSE_ECALL_U;
             ex_exc_tval  = 32'd0;
         end else if (control_flow_misaligned) begin
             ex_exc_valid = 1'b1;
@@ -208,7 +226,14 @@ module rv32_idex_stage (
     assign ex_mem_unsigned = memory_unsigned;
     assign ex_store_data   = rs2_data;
 
-    assign ex_result = (writeback_select == `WB_PC4) ? idex_pc + 32'd4
+    assign ex_csr_enable       = instruction_commits && csr_enable;
+    assign ex_csr_op           = csr_op;
+    assign ex_csr_write_intent = csr_write_intent;
+    assign ex_mret             = instruction_commits && mret;
+
+    // For CSR instructions ex_result carries the operand to MEM/WB.
+    assign ex_result = csr_enable                     ? (csr_use_imm ? immediate : rs1_data) :
+                       (writeback_select == `WB_PC4) ? idex_pc + 32'd4
                                                      : alu_result;
 
 endmodule

@@ -26,6 +26,7 @@ module rv32_imm_gen (
                                 instruction[20],
                                 instruction[30:21],
                                 1'b0};
+            `IMM_CSR: immediate = {27'b0, instruction[19:15]};
             default: immediate = 32'd0;
         endcase
     end

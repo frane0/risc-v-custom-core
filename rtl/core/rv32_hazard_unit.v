@@ -7,10 +7,9 @@ module rv32_hazard_unit (
     // From the MEM/WB stage
     input  wire        wb_write_enable,
     input  wire [4:0]  wb_write_address,
-    input  wire        trap_event,
 
-    // Latched trap; the core halts until reset
-    input  wire        halted,
+    // Trap entry or MRET at the commit point
+    input  wire        trap_redirect_valid,
 
     output wire        forward_rs1,
     output wire        forward_rs2,
@@ -30,13 +29,11 @@ module rv32_hazard_unit (
     assign forward_rs1 = wb_writes_register && (wb_write_address == rs1_address);
     assign forward_rs2 = wb_writes_register && (wb_write_address == rs2_address);
 
-    // Stalling IF on trap_event also blocks a younger branch redirect
-    // issued in the same cycle from moving the PC.
-    assign stall_if         = halted || trap_event;
-    assign stall_if_idex    = halted;
-    assign stall_idex_memwb = halted;
+    assign stall_if         = 1'b0;
+    assign stall_if_idex    = 1'b0;
+    assign stall_idex_memwb = 1'b0;
 
-    assign flush_if_idex    = trap_event || branch_redirect_valid;
-    assign flush_idex_memwb = trap_event;
+    assign flush_if_idex    = trap_redirect_valid || branch_redirect_valid;
+    assign flush_idex_memwb = trap_redirect_valid;
 
 endmodule

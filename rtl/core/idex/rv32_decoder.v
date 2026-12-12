@@ -18,7 +18,13 @@ module rv32_decoder (
     output reg  [1:0]  memory_size,
     output reg         memory_unsigned,
     output reg         environment_call,
-    output reg         breakpoint
+    output reg         breakpoint,
+    output reg         mret,
+    output reg         csr_enable,
+    output reg  [1:0]  csr_op,
+    output reg         csr_use_imm,
+    output reg         csr_write_intent,
+    output reg         csr_read_intent
 );
 
     localparam [6:0] OPCODE_LOAD     = 7'b0000011;
@@ -59,6 +65,12 @@ module rv32_decoder (
         memory_unsigned       = 1'b0;
         environment_call      = 1'b0;
         breakpoint            = 1'b0;
+        mret                  = 1'b0;
+        csr_enable            = 1'b0;
+        csr_op                = funct3[1:0];
+        csr_use_imm           = funct3[2];
+        csr_write_intent      = 1'b0;
+        csr_read_intent       = 1'b0;
 
         case (opcode)
             OPCODE_LUI: begin
@@ -279,13 +291,44 @@ module rv32_decoder (
             end
 
             OPCODE_SYSTEM: begin
-                if (instruction == 32'h00000073) begin
-                    illegal_instruction = 1'b0;
-                    environment_call    = 1'b1;
-                end else if (instruction == 32'h00100073) begin
-                    illegal_instruction = 1'b0;
-                    breakpoint          = 1'b1;
-                end
+                case (funct3)
+                    3'b000: begin
+                        if (instruction == 32'h00000073) begin
+                            illegal_instruction = 1'b0;
+                            environment_call    = 1'b1;
+                        end else if (instruction == 32'h00100073) begin
+                            illegal_instruction = 1'b0;
+                            breakpoint          = 1'b1;
+                        end else if (instruction == 32'h30200073) begin
+                            illegal_instruction = 1'b0;
+                            mret                = 1'b1;
+                        end
+                    end
+                    3'b001,             // CSRRW
+                    3'b101: begin       // CSRRWI
+                        illegal_instruction = 1'b0;
+                        register_write      = 1'b1;
+                        csr_enable          = 1'b1;
+                        immediate_select    = `IMM_CSR;
+                        csr_write_intent    = 1'b1;
+                        csr_read_intent     = (instruction[11:7] != 5'd0);
+                    end
+                    3'b010,             // CSRRS
+                    3'b011,             // CSRRC
+                    3'b110,             // CSRRSI
+                    3'b111: begin       // CSRRCI
+                        illegal_instruction = 1'b0;
+                        register_write      = 1'b1;
+                        csr_enable          = 1'b1;
+                        immediate_select    = `IMM_CSR;
+                        csr_write_intent    = (instruction[19:15] != 5'd0);
+                        csr_read_intent     = 1'b1;
+                    end
+                    default: begin
+                        illegal_instruction = 1'b1;
+                    end
+                endcase
+                
             end
 
             default: begin

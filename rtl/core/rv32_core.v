@@ -1,7 +1,8 @@
 `include "rv32_defs.vh"
 
 module rv32_core #(
-    parameter [31:0] RESET_PC = 32'h00000000
+    parameter [31:0] RESET_PC    = 32'h00000000,
+    parameter [31:0] MTVEC_RESET = 32'h00000000
 ) (
     input  wire        clk,
     input  wire        reset,
@@ -59,6 +60,10 @@ module rv32_core #(
     wire [1:0]  ex_mem_size;
     wire        ex_mem_unsigned;
     wire [31:0] ex_store_data;
+    wire        ex_csr_enable;
+    wire [1:0]  ex_csr_op;
+    wire        ex_csr_write_intent;
+    wire        ex_mret;
 
     // ID/EX -> MEM/WB pipeline register outputs
     wire        memwb_valid;
@@ -75,6 +80,10 @@ module rv32_core #(
     wire [1:0]  memwb_mem_size;
     wire        memwb_mem_unsigned;
     wire [31:0] memwb_store_data;
+    wire        memwb_csr_enable;
+    wire [1:0]  memwb_csr_op;
+    wire        memwb_csr_write_intent;
+    wire        memwb_mret;
 
     // MEM/WB stage outputs
     wire        wb_write_enable;
@@ -84,6 +93,21 @@ module rv32_core #(
     wire [31:0] trap_event_cause;
     wire [31:0] trap_event_pc;
     wire [31:0] trap_event_value;
+    wire        mret_commit;
+    wire [11:0] csr_address;
+    wire        csr_write_intent;
+    wire        csr_write_enable;
+    wire [31:0] csr_write_data;
+
+    // CSR file outputs
+    wire [31:0] csr_read_data;
+    wire        csr_illegal_access;
+    wire [1:0]  privilege_mode;
+    wire [31:0] mtvec;
+    wire [31:0] mepc;
+
+    wire        trap_redirect_valid;
+    wire [31:0] trap_redirect_target;
 
     // Hazard unit outputs
     wire        forward_rs1;
@@ -100,8 +124,8 @@ module rv32_core #(
         .clk(clk),
         .reset(reset),
         .stall(stall_if),
-        .trap_redirect_valid(1'b0),
-        .trap_redirect_target(32'd0),
+        .trap_redirect_valid(trap_redirect_valid),
+        .trap_redirect_target(trap_redirect_target),
         .branch_redirect_valid(branch_redirect_valid),
         .branch_redirect_target(branch_redirect_target),
         .instruction_address(instruction_address),
@@ -143,6 +167,7 @@ module rv32_core #(
         .wb_write_data(wb_write_data),
         .forward_rs1(forward_rs1),
         .forward_rs2(forward_rs2),
+        .privilege_mode(privilege_mode),
         .rs1_address(rs1_address),
         .rs2_address(rs2_address),
         .branch_redirect_valid(branch_redirect_valid),
@@ -157,7 +182,11 @@ module rv32_core #(
         .ex_mem_write(ex_mem_write),
         .ex_mem_size(ex_mem_size),
         .ex_mem_unsigned(ex_mem_unsigned),
-        .ex_store_data(ex_store_data)
+        .ex_store_data(ex_store_data),
+        .ex_csr_enable(ex_csr_enable),
+        .ex_csr_op(ex_csr_op),
+        .ex_csr_write_intent(ex_csr_write_intent),
+        .ex_mret(ex_mret)
     );
 
     rv32_pipe_idex_memwb pipe_idex_memwb (
@@ -179,6 +208,10 @@ module rv32_core #(
         .idex_mem_size(ex_mem_size),
         .idex_mem_unsigned(ex_mem_unsigned),
         .idex_store_data(ex_store_data),
+        .idex_csr_enable(ex_csr_enable),
+        .idex_csr_op(ex_csr_op),
+        .idex_csr_write_intent(ex_csr_write_intent),
+        .idex_mret(ex_mret),
         .memwb_valid(memwb_valid),
         .memwb_instruction(memwb_instruction),
         .memwb_pc(memwb_pc),
@@ -192,7 +225,11 @@ module rv32_core #(
         .memwb_mem_write(memwb_mem_write),
         .memwb_mem_size(memwb_mem_size),
         .memwb_mem_unsigned(memwb_mem_unsigned),
-        .memwb_store_data(memwb_store_data)
+        .memwb_store_data(memwb_store_data),
+        .memwb_csr_enable(memwb_csr_enable),
+        .memwb_csr_op(memwb_csr_op),
+        .memwb_csr_write_intent(memwb_csr_write_intent),
+        .memwb_mret(memwb_mret)
     );
 
     rv32_memwb_stage memwb_stage (
@@ -210,11 +247,22 @@ module rv32_core #(
         .memwb_mem_size(memwb_mem_size),
         .memwb_mem_unsigned(memwb_mem_unsigned),
         .memwb_store_data(memwb_store_data),
+        .memwb_csr_enable(memwb_csr_enable),
+        .memwb_csr_op(memwb_csr_op),
+        .memwb_csr_write_intent(memwb_csr_write_intent),
+        .memwb_mret(memwb_mret),
         .data_address(data_address),
         .data_write_data(data_write_data),
         .data_write_strobe(data_write_strobe),
         .data_read_data(data_read_data),
         .data_access_fault(data_access_fault),
+        .csr_address(csr_address),
+        .csr_write_intent(csr_write_intent),
+        .csr_read_data(csr_read_data),
+        .csr_illegal_access(csr_illegal_access),
+        .csr_write_enable(csr_write_enable),
+        .csr_write_data(csr_write_data),
+        .privilege_mode(privilege_mode),
         .wb_write_enable(wb_write_enable),
         .wb_write_address(wb_write_address),
         .wb_write_data(wb_write_data),
@@ -222,6 +270,7 @@ module rv32_core #(
         .trap_event_cause(trap_event_cause),
         .trap_event_pc(trap_event_pc),
         .trap_event_value(trap_event_value),
+        .mret_commit(mret_commit),
         .trace_valid(trace_valid),
         .trace_pc(trace_pc),
         .trace_instruction(trace_instruction),
@@ -230,14 +279,38 @@ module rv32_core #(
         .trace_rd_data(trace_rd_data)
     );
 
+    rv32_csr_file #(
+        .MTVEC_RESET(MTVEC_RESET)
+    ) csr_file (
+        .clk(clk),
+        .reset(reset),
+        .read_address(csr_address),
+        .write_intent(csr_write_intent),
+        .read_data(csr_read_data),
+        .illegal_access(csr_illegal_access),
+        .write_enable(csr_write_enable),
+        .write_address(csr_address),
+        .write_data(csr_write_data),
+        .trap_enter(trap_event),
+        .trap_cause(trap_event_cause),
+        .trap_pc(trap_event_pc),
+        .trap_value(trap_event_value),
+        .mret(mret_commit),
+        .privilege_mode(privilege_mode),
+        .mtvec(mtvec),
+        .mepc(mepc)
+    );
+
+    assign trap_redirect_valid  = trap_event || mret_commit;
+    assign trap_redirect_target = trap_event ? mtvec : mepc;
+
     rv32_hazard_unit hazard_unit (
         .rs1_address(rs1_address),
         .rs2_address(rs2_address),
         .branch_redirect_valid(branch_redirect_valid),
         .wb_write_enable(wb_write_enable),
         .wb_write_address(wb_write_address),
-        .trap_event(trap_event),
-        .halted(trap_valid),
+        .trap_redirect_valid(trap_redirect_valid),
         .forward_rs1(forward_rs1),
         .forward_rs2(forward_rs2),
         .stall_if(stall_if),
@@ -247,6 +320,7 @@ module rv32_core #(
         .flush_idex_memwb(flush_idex_memwb)
     );
 
+    // Debug view of the first trap since reset; execution continues at mtvec.
     always @(posedge clk) begin
         if (reset) begin
             trap_valid <= 1'b0;

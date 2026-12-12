@@ -18,6 +18,10 @@ module rv32_pipe_idex_memwb(
     input  wire [1:0]  idex_mem_size,
     input  wire        idex_mem_unsigned,
     input  wire [31:0] idex_store_data,
+    input  wire        idex_csr_enable,
+    input  wire [1:0]  idex_csr_op,
+    input  wire        idex_csr_write_intent,
+    input  wire        idex_mret,
 
     output  reg        memwb_valid,
     output  reg [31:0] memwb_instruction,
@@ -32,8 +36,11 @@ module rv32_pipe_idex_memwb(
     output  reg        memwb_mem_write,
     output  reg [1:0]  memwb_mem_size,
     output  reg        memwb_mem_unsigned,
-    output  reg [31:0] memwb_store_data
-
+    output  reg [31:0] memwb_store_data,
+    output  reg        memwb_csr_enable,
+    output  reg [1:0]  memwb_csr_op,
+    output  reg        memwb_csr_write_intent,
+    output  reg        memwb_mret
 );
     always @(posedge clk) begin
         if(reset || flush) begin
@@ -54,6 +61,10 @@ module rv32_pipe_idex_memwb(
             memwb_mem_size       <= idex_mem_size;
             memwb_mem_unsigned   <= idex_mem_unsigned;
             memwb_store_data     <= idex_store_data;
+            memwb_csr_enable     <= idex_csr_enable;
+            memwb_csr_op         <= idex_csr_op;
+            memwb_csr_write_intent <= idex_csr_write_intent;
+            memwb_mret           <= idex_mret;
         end
     end
 endmodule

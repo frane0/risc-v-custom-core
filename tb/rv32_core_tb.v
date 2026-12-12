@@ -3,6 +3,8 @@
 module rv32_core_tb;
 
     localparam [31:0] DATA_BASE = 32'h00001000;
+    // Last instruction word holds a self-loop so unhandled traps park there.
+    localparam [31:0] TRAP_PARK = 32'h000003fc;
 
     reg clk;
     reg reset;
@@ -35,7 +37,9 @@ module rv32_core_tb;
     integer data_write_index;
     integer error_count;
 
-    rv32_core dut (
+    rv32_core #(
+        .MTVEC_RESET(TRAP_PARK)
+    ) dut (
         .clk(clk),
         .reset(reset),
         .instruction_address(instruction_address),
@@ -174,6 +178,7 @@ module rv32_core_tb;
                 instruction_memory[i] = 32'h00000013;
                 data_memory[i] = 32'd0;
             end
+            instruction_memory[TRAP_PARK >> 2] = 32'h0000006f;
         end
     endtask
 
@@ -300,7 +305,7 @@ module rv32_core_tb;
             expect_register(5'd22, 32'hffffffff, "SRAI");
             expect_register(5'd23, 32'h00001058, "AUIPC");
             expect_register(5'd24, 32'd0,        "x0 hardwired zero");
-            expect_trap(32'd8, 32'd104, 32'd0, "ECALL");
+            expect_trap(32'd11, 32'd104, 32'd0, "ECALL");
         end
     endtask
 
@@ -339,7 +344,7 @@ module rv32_core_tb;
             expect_register(5'd5,  32'd258, "branch and jump path");
             expect_register(5'd16, 32'd68,  "JAL link");
             expect_register(5'd19, 32'd80,  "JALR link");
-            expect_trap(32'd8, 32'd88, 32'd0, "control-flow ECALL");
+            expect_trap(32'd11, 32'd88, 32'd0, "control-flow ECALL");
         end
     endtask
 
@@ -377,7 +382,7 @@ module rv32_core_tb;
             expect_register(5'd8, 32'h0000007f, "byte lane 1");
             expect_value(data_memory[0], 32'hffff7f80, "SB and SH byte lanes");
             expect_value(data_memory[1], 32'h89abcdef, "SW");
-            expect_trap(32'd8, 32'd64, 32'd0, "memory ECALL");
+            expect_trap(32'd11, 32'd64, 32'd0, "memory ECALL");
         end
     endtask
 
@@ -442,6 +447,95 @@ module rv32_core_tb;
         end
     endtask
 
+    task test_zicsr_and_mret;
+        reg [31:0] illegal_csr_access;
+        begin
+            $display("TEST: Zicsr, trap handler, MRET and U-mode");
+            clear_memories;
+
+            illegal_csr_access = encode_i(12'h340, 5'd0, 3'b010, 5'd16, 7'b1110011);
+
+            instruction_memory[0]  = encode_i(12'd0, 5'd0, 3'b000, 5'd16, 7'b0010011);
+            instruction_memory[1]  = encode_i(12'd0, 5'd0, 3'b000, 5'd20, 7'b0010011);
+            instruction_memory[2]  = encode_i(12'd0, 5'd0, 3'b000, 5'd21, 7'b0010011);
+            instruction_memory[3]  = encode_i(12'd0, 5'd0, 3'b000, 5'd26, 7'b0010011);
+            instruction_memory[4]  = encode_i(12'd0, 5'd0, 3'b000, 5'd28, 7'b0010011);
+            instruction_memory[5]  = encode_i(12'd0, 5'd0, 3'b000, 5'd29, 7'b0010011);
+
+            // CSR read-modify-write forms on mscratch
+            instruction_memory[6]  = encode_i(12'h123, 5'd0, 3'b000, 5'd1, 7'b0010011);
+            instruction_memory[7]  = encode_i(12'h340, 5'd1, 3'b001, 5'd2, 7'b1110011);  // csrrw  x2, mscratch, x1
+            instruction_memory[8]  = encode_i(12'h340, 5'd4, 3'b110, 5'd3, 7'b1110011);  // csrrsi x3, mscratch, 4
+            instruction_memory[9]  = encode_i(12'h340, 5'd3, 3'b111, 5'd4, 7'b1110011);  // csrrci x4, mscratch, 3
+            instruction_memory[10] = encode_i(12'h0f0, 5'd0, 3'b000, 5'd5, 7'b0010011);
+            instruction_memory[11] = encode_i(12'h340, 5'd5, 3'b010, 5'd6, 7'b1110011);  // csrrs  x6, mscratch, x5
+            instruction_memory[12] = encode_i(12'h340, 5'd5, 3'b011, 5'd7, 7'b1110011);  // csrrc  x7, mscratch, x5
+            instruction_memory[13] = encode_i(12'h340, 5'd0, 3'b010, 5'd8, 7'b1110011);  // csrr   x8, mscratch
+            instruction_memory[14] = encode_i(12'd1, 5'd8, 3'b000, 5'd9, 7'b0010011);    // CSR result forwarding
+            instruction_memory[15] = encode_i(12'hf11, 5'd0, 3'b010, 5'd10, 7'b1110011); // read-only CSR, no write
+
+            // Install the handler and take an M-mode ECALL
+            instruction_memory[16] = encode_i(12'd192, 5'd0, 3'b000, 5'd12, 7'b0010011);
+            instruction_memory[17] = encode_i(12'h305, 5'd12, 3'b001, 5'd0, 7'b1110011); // csrw mtvec, x12
+            instruction_memory[18] = 32'h00000073;
+            instruction_memory[19] = encode_i(12'd1, 5'd0, 3'b000, 5'd13, 7'b0010011);
+
+            // Drop to U-mode at word 32
+            instruction_memory[20] = encode_i(12'd3, 5'd0, 3'b000, 5'd15, 7'b0010011);
+            instruction_memory[21] = encode_i({7'b0000000, 5'd11}, 5'd15, 3'b001, 5'd15, 7'b0010011);
+            instruction_memory[22] = encode_i(12'h300, 5'd15, 3'b011, 5'd0, 7'b1110011); // clear mstatus.MPP
+            instruction_memory[23] = encode_i(12'd128, 5'd0, 3'b000, 5'd14, 7'b0010011);
+            instruction_memory[24] = encode_i(12'h341, 5'd14, 3'b001, 5'd0, 7'b1110011); // csrw mepc, x14
+            instruction_memory[25] = 32'h30200073;                                         // mret
+            instruction_memory[26] = encode_i(12'd1, 5'd0, 3'b000, 5'd20, 7'b0010011);   // must be flushed
+            instruction_memory[27] = encode_i(12'd1, 5'd0, 3'b000, 5'd21, 7'b0010011);   // must be flushed
+
+            // U-mode code
+            instruction_memory[32] = illegal_csr_access;
+            instruction_memory[33] = 32'h00000073;
+            instruction_memory[34] = encode_i(12'h055, 5'd0, 3'b000, 5'd17, 7'b0010011);
+            instruction_memory[35] = 32'h0000006f;
+
+            // Trap handler at word 48: log mcause/mtval/mstatus, skip the trapping instruction
+            instruction_memory[48] = encode_i(12'h342, 5'd0, 3'b010, 5'd24, 7'b1110011);
+            instruction_memory[49] = encode_i({7'b0000000, 5'd4}, 5'd26, 3'b001, 5'd26, 7'b0010011);
+            instruction_memory[50] = encode_r(7'b0000000, 5'd24, 5'd26, 3'b110, 5'd26, 7'b0110011);
+            instruction_memory[51] = encode_i(12'h343, 5'd0, 3'b010, 5'd27, 7'b1110011);
+            instruction_memory[52] = encode_r(7'b0000000, 5'd27, 5'd28, 3'b000, 5'd28, 7'b0110011);
+            instruction_memory[53] = encode_i(12'h300, 5'd0, 3'b010, 5'd30, 7'b1110011);
+            instruction_memory[54] = encode_r(7'b0000000, 5'd30, 5'd29, 3'b110, 5'd29, 7'b0110011);
+            instruction_memory[55] = encode_i(12'h341, 5'd0, 3'b010, 5'd25, 7'b1110011);
+            instruction_memory[56] = encode_i(12'd4, 5'd25, 3'b000, 5'd25, 7'b0010011);
+            instruction_memory[57] = encode_i(12'h341, 5'd25, 3'b001, 5'd0, 7'b1110011); // csrw mepc, x25
+            instruction_memory[58] = 32'h30200073;                                         // mret
+
+            apply_reset;
+            run_cycles(150);
+
+            expect_register(5'd2,  32'h00000000, "CSRRW old value");
+            expect_register(5'd3,  32'h00000123, "CSRRSI old value");
+            expect_register(5'd4,  32'h00000127, "CSRRCI old value");
+            expect_register(5'd6,  32'h00000124, "CSRRS old value");
+            expect_register(5'd7,  32'h000001f4, "CSRRC old value");
+            expect_register(5'd8,  32'h00000104, "CSRR after CSRRC");
+            expect_register(5'd9,  32'h00000105, "CSR read forwarding");
+            expect_register(5'd10, 32'h00000000, "read-only CSR read");
+            expect_register(5'd13, 32'd1,        "return from M ECALL");
+            expect_register(5'd16, 32'd0,        "illegal CSR read no rd write");
+            expect_register(5'd17, 32'h00000055, "U-mode after ECALL");
+            expect_register(5'd20, 32'd0,        "MRET flush slot 1");
+            expect_register(5'd21, 32'd0,        "MRET flush slot 2");
+            expect_register(5'd24, 32'd8,        "U-mode ECALL cause");
+            expect_register(5'd25, 32'd136,      "handler mepc+4");
+            expect_register(5'd26, 32'h00000b28, "mcause sequence");
+            expect_register(5'd28, illegal_csr_access, "illegal CSR mtval");
+            expect_register(5'd29, 32'h00001880, "mstatus MPP/MPIE on entry");
+            expect_value(dut.csr_file.mscratch_reg, 32'h00000104, "mscratch");
+            expect_value({30'd0, dut.csr_file.privilege_mode}, 32'd0, "final U-mode");
+            expect_trap(32'd11, 32'd72, 32'd0, "first trap is M ECALL");
+        end
+    endtask
+
     initial begin
         clk = 1'b0;
         reset = 1'b1;
@@ -452,6 +546,7 @@ module rv32_core_tb;
         test_control_flow;
         test_load_store;
         test_traps;
+        test_zicsr_and_mret;
 
         if (error_count == 0)
             $display("PASS: all RV32 pipelined tests passed");

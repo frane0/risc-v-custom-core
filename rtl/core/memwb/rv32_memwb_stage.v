@@ -16,6 +16,10 @@ module rv32_memwb_stage (
     input  wire [1:0]  memwb_mem_size,
     input  wire        memwb_mem_unsigned,
     input  wire [31:0] memwb_store_data,
+    input  wire        memwb_csr_enable,
+    input  wire [1:0]  memwb_csr_op,
+    input  wire        memwb_csr_write_intent,
+    input  wire        memwb_mret,
 
     // Data memory
     output wire [31:0] data_address,
@@ -24,16 +28,26 @@ module rv32_memwb_stage (
     input  wire [31:0] data_read_data,
     input  wire        data_access_fault,
 
+    // CSR file
+    output wire [11:0] csr_address,
+    output wire        csr_write_intent,
+    input  wire [31:0] csr_read_data,
+    input  wire        csr_illegal_access,
+    output wire        csr_write_enable,
+    output reg  [31:0] csr_write_data,
+    input  wire [1:0]  privilege_mode,
+
     // Register file write port and forwarding source
     output wire        wb_write_enable,
     output wire [4:0]  wb_write_address,
     output wire [31:0] wb_write_data,
 
-    // Precise trap, taken at the commit point
+    // Precise trap and MRET, taken at the commit point
     output reg         trap_event,
     output reg  [31:0] trap_event_cause,
     output wire [31:0] trap_event_pc,
     output reg  [31:0] trap_event_value,
+    output wire        mret_commit,
 
     output wire        trace_valid,
     output wire [31:0] trace_pc,
@@ -48,6 +62,7 @@ module rv32_memwb_stage (
     wire [31:0] load_data;
     wire        memory_access;
     wire        instruction_commits;
+    wire [31:0] csr_operand;
 
     assign data_address  = memwb_result;
     assign memory_access = memwb_mem_read || memwb_mem_write;
@@ -63,6 +78,19 @@ module rv32_memwb_stage (
         .load_data(load_data)
     );
 
+    assign csr_address      = memwb_instruction[31:20];
+    assign csr_write_intent = memwb_csr_write_intent;
+    assign csr_operand      = memwb_result;
+
+    always @(*) begin
+        case (memwb_csr_op)
+            `CSR_OP_W: csr_write_data = csr_operand;
+            `CSR_OP_S: csr_write_data = csr_read_data | csr_operand;
+            `CSR_OP_C: csr_write_data = csr_read_data & ~csr_operand;
+            default:   csr_write_data = csr_read_data;
+        endcase
+    end
+
     always @(*) begin
         trap_event       = 1'b0;
         trap_event_cause = 32'd0;
@@ -73,6 +101,11 @@ module rv32_memwb_stage (
                 trap_event       = 1'b1;
                 trap_event_cause = memwb_exc_cause;
                 trap_event_value = memwb_exc_tval;
+            end else if ((memwb_csr_enable && csr_illegal_access) ||
+                         (memwb_mret && (privilege_mode != `PRIV_M))) begin
+                trap_event       = 1'b1;
+                trap_event_cause = `CAUSE_ILLEGAL_INSTR;
+                trap_event_value = memwb_instruction;
             end else if (memory_access && data_access_fault) begin
                 trap_event       = 1'b1;
                 trap_event_cause = memwb_mem_read ? `CAUSE_LOAD_ACCESS
@@ -86,13 +119,19 @@ module rv32_memwb_stage (
 
     assign instruction_commits = memwb_valid && !trap_event;
 
+    assign mret_commit      = instruction_commits && memwb_mret;
+    assign csr_write_enable = instruction_commits && memwb_csr_enable &&
+                              memwb_csr_write_intent;
+
     assign data_write_data   = lsu_write_data;
     assign data_write_strobe = (instruction_commits && memwb_mem_write)
                              ? lsu_write_strobe : 4'b0000;
 
     assign wb_write_enable  = instruction_commits && memwb_reg_write;
     assign wb_write_address = memwb_rd;
-    assign wb_write_data    = memwb_mem_read ? load_data : memwb_result;
+    assign wb_write_data    = memwb_mem_read   ? load_data     :
+                              memwb_csr_enable ? csr_read_data :
+                                                 memwb_result;
 
     assign trace_valid       = instruction_commits;
     assign trace_pc          = memwb_pc;
