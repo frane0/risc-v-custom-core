@@ -2,6 +2,7 @@
 
 module rv32_idex_stage (
     input  wire        clk,
+    input  wire        reset,
 
     // From the IF -> ID/EX pipeline register
     input  wire        idex_valid,
@@ -21,9 +22,13 @@ module rv32_idex_stage (
 
     input  wire [1:0]  privilege_mode,
 
+    // Trap/MRET flush of the instruction held in ID/EX
+    input  wire        mdu_abort,
+
     // To the hazard unit
     output wire [4:0]  rs1_address,
     output wire [4:0]  rs2_address,
+    output wire        mdu_stall,
 
     // To the IF stage
     output wire        branch_redirect_valid,
@@ -65,6 +70,10 @@ module rv32_idex_stage (
     wire        environment_call;
     wire        breakpoint;
     wire        mret;
+    wire        mdu_enable;
+    wire        mdu_request;
+    wire        mdu_ready;
+    wire [31:0] mdu_result;
     wire        csr_enable;
     wire [1:0]  csr_op;
     wire        csr_use_imm;
@@ -113,6 +122,7 @@ module rv32_idex_stage (
         .environment_call(environment_call),
         .breakpoint(breakpoint),
         .mret(mret),
+        .mdu_enable(mdu_enable),
         .csr_enable(csr_enable),
         .csr_op(csr_op),
         .csr_use_imm(csr_use_imm),
@@ -231,8 +241,24 @@ module rv32_idex_stage (
     assign ex_csr_write_intent = csr_write_intent;
     assign ex_mret             = instruction_commits && mret;
 
+    assign mdu_request = instruction_commits && mdu_enable;
+    assign mdu_stall   = mdu_request && !mdu_ready;
+
+    rv32_mdu mdu (
+        .clk(clk),
+        .reset(reset),
+        .request(mdu_request),
+        .abort(mdu_abort),
+        .operation(idex_instruction[14:12]),
+        .operand_a(rs1_data),
+        .operand_b(rs2_data),
+        .ready(mdu_ready),
+        .result(mdu_result)
+    );
+
     // For CSR instructions ex_result carries the operand to MEM/WB.
     assign ex_result = csr_enable                     ? (csr_use_imm ? immediate : rs1_data) :
+                       mdu_enable                     ? mdu_result :
                        (writeback_select == `WB_PC4) ? idex_pc + 32'd4
                                                      : alu_result;
 

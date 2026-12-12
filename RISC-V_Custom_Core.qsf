@@ -48,16 +48,25 @@ set_global_assignment -name MAX_CORE_JUNCTION_TEMP 85
 set_global_assignment -name ERROR_CHECK_FREQUENCY_DIVISOR 1
 
 # RTL sources
-set_global_assignment -name VERILOG_FILE rtl/RISC_V_Custom_Core.v
-set_global_assignment -name VERILOG_FILE rtl/core_pll.v
-set_global_assignment -name VERILOG_FILE rtl/rv32_core.v
-set_global_assignment -name VERILOG_FILE rtl/rv32_decoder.v
-set_global_assignment -name VERILOG_FILE rtl/rv32_imm_gen.v
-set_global_assignment -name VERILOG_FILE rtl/rv32_alu.v
-set_global_assignment -name VERILOG_FILE rtl/rv32_regfile.v
-set_global_assignment -name VERILOG_FILE rtl/simple_imem.v
-set_global_assignment -name VERILOG_FILE rtl/simple_dmem.v
-set_global_assignment -name SEARCH_PATH rtl
+set_global_assignment -name VERILOG_FILE rtl/board/RISC_V_Custom_Core.v
+set_global_assignment -name VERILOG_FILE rtl/board/core_pll.v
+set_global_assignment -name VERILOG_FILE rtl/core/rv32_core.v
+set_global_assignment -name VERILOG_FILE rtl/core/rv32_hazard_unit.v
+set_global_assignment -name VERILOG_FILE rtl/core/rv32_pipe_if_idex.v
+set_global_assignment -name VERILOG_FILE rtl/core/rv32_pipe_idex_memwb.v
+set_global_assignment -name VERILOG_FILE rtl/core/if/rv32_if_stage.v
+set_global_assignment -name VERILOG_FILE rtl/core/idex/rv32_idex_stage.v
+set_global_assignment -name VERILOG_FILE rtl/core/idex/rv32_decoder.v
+set_global_assignment -name VERILOG_FILE rtl/core/idex/rv32_mdu.v
+set_global_assignment -name VERILOG_FILE rtl/core/idex/rv32_imm_gen.v
+set_global_assignment -name VERILOG_FILE rtl/core/idex/rv32_alu.v
+set_global_assignment -name VERILOG_FILE rtl/core/idex/rv32_regfile.v
+set_global_assignment -name VERILOG_FILE rtl/core/memwb/rv32_memwb_stage.v
+set_global_assignment -name VERILOG_FILE rtl/core/memwb/rv32_lsu.v
+set_global_assignment -name VERILOG_FILE rtl/core/memwb/rv32_csr_file.v
+set_global_assignment -name VERILOG_FILE rtl/sim_models/simple_imem.v
+set_global_assignment -name VERILOG_FILE rtl/sim_models/simple_dmem.v
+set_global_assignment -name SEARCH_PATH rtl/include
 set_global_assignment -name SDC_FILE "RISC-V_Custom_Core.sdc"
 
 # DE2 50 MHz clock and active-low push buttons

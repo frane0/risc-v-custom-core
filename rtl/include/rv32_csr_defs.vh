@@ -27,7 +27,7 @@
 `define MSTATUS_MPP_LO 11
 `define MSTATUS_MPP_HI 12
 
-// RV32 (MXL=1), I and U extensions
-`define MISA_VALUE     32'h40100100
+// RV32 (MXL=1), I, M and U extensions
+`define MISA_VALUE     32'h40101100
 
 `endif

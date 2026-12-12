@@ -20,6 +20,7 @@ module rv32_decoder (
     output reg         environment_call,
     output reg         breakpoint,
     output reg         mret,
+    output reg         mdu_enable,
     output reg         csr_enable,
     output reg  [1:0]  csr_op,
     output reg         csr_use_imm,
@@ -66,6 +67,7 @@ module rv32_decoder (
         environment_call      = 1'b0;
         breakpoint            = 1'b0;
         mret                  = 1'b0;
+        mdu_enable            = 1'b0;
         csr_enable            = 1'b0;
         csr_op                = funct3[1:0];
         csr_use_imm           = funct3[2];
@@ -282,6 +284,12 @@ module rv32_decoder (
                         illegal_instruction = 1'b1;
                     end
                 endcase
+
+                // M extension: all eight funct3 encodings are defined.
+                if (funct7 == 7'b0000001) begin
+                    illegal_instruction = 1'b0;
+                    mdu_enable          = 1'b1;
+                end
             end
 
             OPCODE_MISC_MEM: begin

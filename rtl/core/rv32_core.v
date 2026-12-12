@@ -47,6 +47,7 @@ module rv32_core #(
     // ID/EX stage outputs
     wire [4:0]  rs1_address;
     wire [4:0]  rs2_address;
+    wire        mdu_stall;
     wire        branch_redirect_valid;
     wire [31:0] branch_redirect_target;
     wire        ex_exc_valid;
@@ -157,6 +158,9 @@ module rv32_core #(
 
     rv32_idex_stage idex_stage (
         .clk(clk),
+        .reset(reset),
+        .mdu_abort(trap_redirect_valid),
+        .mdu_stall(mdu_stall),
         .idex_valid(idex_valid),
         .idex_instruction(idex_instruction),
         .idex_pc(idex_pc),
@@ -308,6 +312,7 @@ module rv32_core #(
         .rs1_address(rs1_address),
         .rs2_address(rs2_address),
         .branch_redirect_valid(branch_redirect_valid),
+        .mdu_stall(mdu_stall),
         .wb_write_enable(wb_write_enable),
         .wb_write_address(wb_write_address),
         .trap_redirect_valid(trap_redirect_valid),

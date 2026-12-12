@@ -444,6 +444,24 @@ module rv32_core_tb;
             apply_reset;
             run_cycles(5);
             expect_trap(32'd1, 32'd1024, 32'd1024, "instruction access fault");
+
+            clear_memories;
+            instruction_memory[0] = encode_i(12'hf11, 5'd0, 3'b001, 5'd0, 7'b1110011);
+            apply_reset;
+            run_cycles(4);
+            expect_trap(32'd2, 32'd0, instruction_memory[0], "CSRRW to read-only CSR");
+
+            clear_memories;
+            instruction_memory[0] = encode_i(12'hf11, 5'd2, 3'b010, 5'd1, 7'b1110011);
+            apply_reset;
+            run_cycles(4);
+            expect_trap(32'd2, 32'd0, instruction_memory[0], "CSRRS rs1!=x0 to read-only");
+
+            clear_memories;
+            instruction_memory[0] = encode_i(12'h7c0, 5'd0, 3'b010, 5'd1, 7'b1110011);
+            apply_reset;
+            run_cycles(4);
+            expect_trap(32'd2, 32'd0, instruction_memory[0], "nonexistent CSR");
         end
     endtask
 
@@ -536,6 +554,70 @@ module rv32_core_tb;
         end
     endtask
 
+    task test_m_extension;
+        begin
+            $display("TEST: M extension multiply/divide");
+            clear_memories;
+
+            instruction_memory[0]  = encode_i(12'd0, 5'd0, 3'b000, 5'd26, 7'b0010011);
+            instruction_memory[1]  = encode_i(-12'sd7, 5'd0, 3'b000, 5'd1, 7'b0010011);
+            instruction_memory[2]  = encode_i(12'd3, 5'd0, 3'b000, 5'd2, 7'b0010011);
+            instruction_memory[3]  = encode_r(7'b0000001, 5'd2, 5'd1, 3'b000, 5'd3, 7'b0110011);   // mul
+            instruction_memory[4]  = encode_r(7'b0000001, 5'd2, 5'd1, 3'b001, 5'd4, 7'b0110011);   // mulh
+            instruction_memory[5]  = encode_r(7'b0000001, 5'd2, 5'd1, 3'b011, 5'd5, 7'b0110011);   // mulhu
+            instruction_memory[6]  = encode_r(7'b0000001, 5'd2, 5'd1, 3'b010, 5'd6, 7'b0110011);   // mulhsu
+            instruction_memory[7]  = encode_r(7'b0000001, 5'd2, 5'd1, 3'b100, 5'd7, 7'b0110011);   // div
+            instruction_memory[8]  = encode_r(7'b0000001, 5'd2, 5'd1, 3'b110, 5'd8, 7'b0110011);   // rem
+            instruction_memory[9]  = encode_r(7'b0000001, 5'd2, 5'd1, 3'b101, 5'd9, 7'b0110011);   // divu
+            instruction_memory[10] = encode_r(7'b0000001, 5'd1, 5'd2, 3'b111, 5'd10, 7'b0110011);  // remu
+            instruction_memory[11] = encode_r(7'b0000001, 5'd0, 5'd1, 3'b100, 5'd11, 7'b0110011);  // div by 0
+            instruction_memory[12] = encode_r(7'b0000001, 5'd0, 5'd2, 3'b101, 5'd12, 7'b0110011);  // divu by 0
+            instruction_memory[13] = encode_r(7'b0000001, 5'd0, 5'd1, 3'b110, 5'd13, 7'b0110011);  // rem by 0
+            instruction_memory[14] = encode_r(7'b0000001, 5'd0, 5'd2, 3'b111, 5'd14, 7'b0110011);  // remu by 0
+            instruction_memory[15] = encode_u(20'h80000, 5'd15, 7'b0110111);
+            instruction_memory[16] = encode_i(-12'sd1, 5'd0, 3'b000, 5'd16, 7'b0010011);
+            instruction_memory[17] = encode_r(7'b0000001, 5'd16, 5'd15, 3'b100, 5'd17, 7'b0110011); // div overflow
+            instruction_memory[18] = encode_r(7'b0000001, 5'd16, 5'd15, 3'b110, 5'd18, 7'b0110011); // rem overflow
+            instruction_memory[19] = encode_r(7'b0000001, 5'd15, 5'd16, 3'b010, 5'd19, 7'b0110011); // mulhsu
+            instruction_memory[20] = encode_r(7'b0000001, 5'd16, 5'd16, 3'b011, 5'd20, 7'b0110011); // mulhu
+            instruction_memory[21] = encode_r(7'b0000001, 5'd16, 5'd16, 3'b000, 5'd21, 7'b0110011); // mul
+            instruction_memory[22] = encode_r(7'b0000001, 5'd15, 5'd15, 3'b001, 5'd22, 7'b0110011); // mulh
+            instruction_memory[23] = encode_r(7'b0000001, 5'd2, 5'd2, 3'b000, 5'd23, 7'b0110011);   // mul
+            instruction_memory[24] = encode_r(7'b0000001, 5'd2, 5'd23, 3'b100, 5'd24, 7'b0110011);  // div on mul result
+            instruction_memory[25] = encode_i(12'd100, 5'd24, 3'b000, 5'd25, 7'b0010011);
+            instruction_memory[26] = 32'h00000073;
+            instruction_memory[27] = encode_r(7'b0000001, 5'd2, 5'd1, 3'b100, 5'd26, 7'b0110011);  // flushed by ECALL
+
+            apply_reset;
+            run_cycles(600);
+
+            expect_register(5'd3,  32'hffffffeb, "MUL");
+            expect_register(5'd4,  32'hffffffff, "MULH");
+            expect_register(5'd5,  32'h00000002, "MULHU");
+            expect_register(5'd6,  32'hffffffff, "MULHSU");
+            expect_register(5'd7,  32'hfffffffe, "DIV");
+            expect_register(5'd8,  32'hffffffff, "REM");
+            expect_register(5'd9,  32'h55555553, "DIVU");
+            expect_register(5'd10, 32'h00000003, "REMU");
+            expect_register(5'd11, 32'hffffffff, "DIV by zero");
+            expect_register(5'd12, 32'hffffffff, "DIVU by zero");
+            expect_register(5'd13, 32'hfffffff9, "REM by zero");
+            expect_register(5'd14, 32'h00000003, "REMU by zero");
+            expect_register(5'd17, 32'h80000000, "DIV overflow");
+            expect_register(5'd18, 32'h00000000, "REM overflow");
+            expect_register(5'd19, 32'hffffffff, "MULHSU -1 x 2^31");
+            expect_register(5'd20, 32'hfffffffe, "MULHU max x max");
+            expect_register(5'd21, 32'h00000001, "MUL -1 x -1");
+            expect_register(5'd22, 32'h40000000, "MULH min x min");
+            expect_register(5'd23, 32'd9,        "MUL back-to-back");
+            expect_register(5'd24, 32'd3,        "DIV on MUL result");
+            expect_register(5'd25, 32'd103,      "ALU on DIV result");
+            expect_register(5'd26, 32'd0,        "DIV after ECALL aborted");
+            expect_value({30'd0, dut.idex_stage.mdu.state}, 32'd0, "MDU idle after abort");
+            expect_trap(32'd11, 32'd104, 32'd0, "M-extension ECALL");
+        end
+    endtask
+
     initial begin
         clk = 1'b0;
         reset = 1'b1;
@@ -547,6 +629,7 @@ module rv32_core_tb;
         test_load_store;
         test_traps;
         test_zicsr_and_mret;
+        test_m_extension;
 
         if (error_count == 0)
             $display("PASS: all RV32 pipelined tests passed");

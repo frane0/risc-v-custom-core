@@ -11,6 +11,7 @@ vlog -work work +incdir+rtl/include \
     rtl/core/idex/rv32_regfile.v \
     rtl/core/idex/rv32_imm_gen.v \
     rtl/core/idex/rv32_decoder.v \
+    rtl/core/idex/rv32_mdu.v \
     rtl/core/idex/rv32_idex_stage.v \
     rtl/core/if/rv32_if_stage.v \
     rtl/core/memwb/rv32_lsu.v \

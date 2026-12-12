@@ -3,6 +3,7 @@ module rv32_hazard_unit (
     input  wire [4:0]  rs1_address,
     input  wire [4:0]  rs2_address,
     input  wire        branch_redirect_valid,
+    input  wire        mdu_stall,
 
     // From the MEM/WB stage
     input  wire        wb_write_enable,
@@ -29,11 +30,13 @@ module rv32_hazard_unit (
     assign forward_rs1 = wb_writes_register && (wb_write_address == rs1_address);
     assign forward_rs2 = wb_writes_register && (wb_write_address == rs2_address);
 
-    assign stall_if         = 1'b0;
-    assign stall_if_idex    = 1'b0;
+    // A multi-cycle MDU operation holds its instruction in ID/EX and sends
+    // bubbles into MEM/WB until the result is ready.
+    assign stall_if         = mdu_stall;
+    assign stall_if_idex    = mdu_stall;
     assign stall_idex_memwb = 1'b0;
 
     assign flush_if_idex    = trap_redirect_valid || branch_redirect_valid;
-    assign flush_idex_memwb = trap_redirect_valid;
+    assign flush_idex_memwb = trap_redirect_valid || mdu_stall;
 
 endmodule
