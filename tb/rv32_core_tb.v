@@ -17,6 +17,7 @@ module rv32_core_tb;
     wire [3:0]  data_write_strobe;
     reg  [31:0] data_read_data;
     reg         data_access_fault;
+    reg  [63:0] time_value;
     wire        trap_valid;
     wire [31:0] trap_cause;
     wire [31:0] trap_pc;
@@ -50,6 +51,7 @@ module rv32_core_tb;
         .data_write_strobe(data_write_strobe),
         .data_read_data(data_read_data),
         .data_access_fault(data_access_fault),
+        .time_value(time_value),
         .trap_valid(trap_valid),
         .trap_cause(trap_cause),
         .trap_pc(trap_pc),
@@ -228,6 +230,18 @@ module rv32_core_tb;
                          label, expected_value, actual_value);
                 error_count = error_count + 1;
             end
+        end
+    endtask
+
+    task expect_difference;
+        input [4:0] later_register;
+        input [4:0] earlier_register;
+        input [31:0] expected_value;
+        input [8*40-1:0] label;
+        begin
+            expect_value(dut.idex_stage.register_file.registers[later_register] -
+                         dut.idex_stage.register_file.registers[earlier_register],
+                         expected_value, label);
         end
     endtask
 
@@ -618,10 +632,178 @@ module rv32_core_tb;
         end
     endtask
 
+    task test_zicntr;
+        reg [31:0] user_hpm_read;
+        begin
+            $display("TEST: Zicntr counters, mcounteren and mcountinhibit");
+
+            // Counting, time and the M-mode views of the counters
+            clear_memories;
+            instruction_memory[0]  = encode_i(12'hc00, 5'd0, 3'b010, 5'd1, 7'b1110011);  // rdcycle x1
+            instruction_memory[1]  = encode_i(12'hc00, 5'd0, 3'b010, 5'd2, 7'b1110011);  // rdcycle x2
+            instruction_memory[5]  = encode_i(12'hc00, 5'd0, 3'b010, 5'd3, 7'b1110011);  // rdcycle x3 after 3 NOPs
+            instruction_memory[6]  = encode_i(12'hc02, 5'd0, 3'b010, 5'd4, 7'b1110011);  // rdinstret x4
+            instruction_memory[7]  = encode_i(12'hc02, 5'd0, 3'b010, 5'd5, 7'b1110011);  // rdinstret x5
+            instruction_memory[8]  = encode_b(13'd8, 5'd0, 5'd0, 3'b000, 7'b1100011);    // beq skips word 9
+            instruction_memory[9]  = encode_i(12'd1, 5'd0, 3'b000, 5'd31, 7'b0010011);
+            instruction_memory[10] = encode_i(12'hc02, 5'd0, 3'b010, 5'd6, 7'b1110011);  // rdinstret x6
+            instruction_memory[11] = encode_i(12'hc01, 5'd0, 3'b010, 5'd7, 7'b1110011);  // rdtime x7
+            instruction_memory[12] = encode_i(12'hc81, 5'd0, 3'b010, 5'd8, 7'b1110011);  // rdtimeh x8
+            instruction_memory[13] = encode_i(12'hb00, 5'd0, 3'b010, 5'd9, 7'b1110011);  // csrr x9, mcycle
+            instruction_memory[14] = encode_i(12'hb02, 5'd0, 3'b010, 5'd10, 7'b1110011); // csrr x10, minstret
+            instruction_memory[15] = 32'h00000073;
+
+            apply_reset;
+            run_cycles(30);
+
+            expect_difference(5'd2, 5'd1, 32'd1,  "back-to-back rdcycle");
+            expect_difference(5'd3, 5'd2, 32'd4,  "rdcycle across NOPs");
+            expect_difference(5'd5, 5'd4, 32'd1,  "back-to-back rdinstret");
+            expect_difference(5'd6, 5'd5, 32'd2,  "rdinstret skips flushed slot");
+            expect_register(5'd7, 32'h9abcdef0,   "rdtime");
+            expect_register(5'd8, 32'h12345678,   "rdtimeh");
+            expect_difference(5'd9, 5'd1, 32'd13, "mcycle counts bubbles");
+            expect_difference(5'd10, 5'd4, 32'd7, "minstret counts retired only");
+            expect_trap(32'd11, 32'd60, 32'd0, "counter program ECALL");
+
+            // Counter writes, carry into the high half, mcountinhibit, HPM stubs
+            clear_memories;
+            instruction_memory[0]  = encode_u(20'h12345, 5'd9, 7'b0110111);
+            instruction_memory[1]  = encode_i(12'hb02, 5'd9, 3'b001, 5'd0, 7'b1110011);  // csrw minstret, x9
+            instruction_memory[2]  = encode_i(12'hb02, 5'd0, 3'b010, 5'd10, 7'b1110011); // csrr x10, minstret
+            instruction_memory[3]  = encode_i(12'hb82, 5'd9, 3'b001, 5'd0, 7'b1110011);  // csrw minstreth, x9
+            instruction_memory[4]  = encode_i(12'hb82, 5'd0, 3'b010, 5'd11, 7'b1110011); // csrr x11, minstreth
+            instruction_memory[5]  = encode_i(12'hb02, 5'd0, 3'b010, 5'd12, 7'b1110011); // csrr x12, minstret
+            instruction_memory[6]  = encode_i(-12'sd16, 5'd0, 3'b000, 5'd13, 7'b0010011);
+            instruction_memory[7]  = encode_i(12'hb80, 5'd0, 3'b001, 5'd0, 7'b1110011);  // csrw mcycleh, x0
+            instruction_memory[8]  = encode_i(12'hb00, 5'd13, 3'b001, 5'd0, 7'b1110011); // csrw mcycle, x13
+            // words 9-24 are NOPs while mcycle crosses 2^32
+            instruction_memory[25] = encode_i(12'hb80, 5'd0, 3'b010, 5'd14, 7'b1110011); // csrr x14, mcycleh
+            instruction_memory[26] = encode_i(12'hb00, 5'd0, 3'b010, 5'd15, 7'b1110011); // csrr x15, mcycle
+            instruction_memory[27] = encode_i(12'h320, 5'd5, 3'b101, 5'd0, 7'b1110011);  // csrwi mcountinhibit, 5
+            instruction_memory[28] = encode_i(12'hb00, 5'd0, 3'b010, 5'd16, 7'b1110011);
+            instruction_memory[30] = encode_i(12'hb00, 5'd0, 3'b010, 5'd17, 7'b1110011);
+            instruction_memory[31] = encode_i(12'hb02, 5'd0, 3'b010, 5'd18, 7'b1110011);
+            instruction_memory[32] = encode_i(12'hb02, 5'd0, 3'b010, 5'd19, 7'b1110011);
+            instruction_memory[33] = encode_i(12'h320, 5'd0, 3'b010, 5'd20, 7'b1110011);
+            instruction_memory[34] = encode_i(12'h320, 5'd2, 3'b101, 5'd0, 7'b1110011);  // csrwi mcountinhibit, 2 (TM)
+            instruction_memory[35] = encode_i(12'h320, 5'd0, 3'b010, 5'd21, 7'b1110011);
+            instruction_memory[36] = encode_i(12'hb00, 5'd0, 3'b010, 5'd22, 7'b1110011);
+            instruction_memory[37] = encode_i(12'hb03, 5'd0, 3'b010, 5'd23, 7'b1110011); // mhpmcounter3
+            instruction_memory[38] = encode_i(12'h323, 5'd0, 3'b010, 5'd24, 7'b1110011); // mhpmevent3
+            instruction_memory[39] = encode_i(12'hb03, 5'd9, 3'b001, 5'd25, 7'b1110011); // csrrw x25, mhpmcounter3, x9
+            instruction_memory[40] = 32'h00000073;
+
+            apply_reset;
+            run_cycles(50);
+
+            expect_register(5'd10, 32'h12345000, "minstret write wins");
+            expect_register(5'd11, 32'h12345000, "minstreth write");
+            expect_register(5'd12, 32'h12345002, "minstret low kept");
+            expect_register(5'd14, 32'd1,        "mcycle carry into mcycleh");
+            expect_register(5'd15, 32'd1,        "mcycle after wrap");
+            expect_difference(5'd17, 5'd16, 32'd0, "mcycle inhibited");
+            expect_difference(5'd19, 5'd18, 32'd0, "minstret inhibited");
+            expect_register(5'd20, 32'd5,        "mcountinhibit CY|IR");
+            expect_register(5'd21, 32'd0,        "mcountinhibit TM is zero");
+            expect_difference(5'd22, 5'd17, 32'd1, "mcycle resumes");
+            expect_register(5'd23, 32'd0,        "mhpmcounter3 reads zero");
+            expect_register(5'd24, 32'd0,        "mhpmevent3 reads zero");
+            expect_register(5'd25, 32'd0,        "mhpmcounter3 write ignored");
+            expect_trap(32'd11, 32'd160, 32'd0, "counter write ECALL");
+
+            // mcounteren = 0: every user counter read traps; ECALL does not retire
+            clear_memories;
+            instruction_memory[0]  = encode_i(12'd0, 5'd0, 3'b000, 5'd26, 7'b0010011);
+            instruction_memory[1]  = encode_i(12'h055, 5'd0, 3'b000, 5'd1, 7'b0010011);
+            instruction_memory[2]  = encode_i(12'h055, 5'd0, 3'b000, 5'd2, 7'b0010011);
+            instruction_memory[3]  = encode_i(12'h055, 5'd0, 3'b000, 5'd3, 7'b0010011);
+            instruction_memory[4]  = encode_i(12'h055, 5'd0, 3'b000, 5'd4, 7'b0010011);
+            instruction_memory[5]  = encode_i(12'd192, 5'd0, 3'b000, 5'd12, 7'b0010011);
+            instruction_memory[6]  = encode_i(12'h305, 5'd12, 3'b001, 5'd0, 7'b1110011); // csrw mtvec, x12
+            instruction_memory[7]  = encode_i(12'hc00, 5'd0, 3'b001, 5'd0, 7'b1110011);  // csrw cycle, x0 (illegal)
+            instruction_memory[8]  = encode_i(12'hc02, 5'd0, 3'b010, 5'd15, 7'b1110011); // rdinstret x15
+            instruction_memory[9]  = 32'h00000073;
+            instruction_memory[10] = encode_i(12'hc02, 5'd0, 3'b010, 5'd16, 7'b1110011); // rdinstret x16
+            instruction_memory[11] = encode_i(12'd3, 5'd0, 3'b000, 5'd20, 7'b0010011);
+            instruction_memory[12] = encode_i({7'b0000000, 5'd11}, 5'd20, 3'b001, 5'd20, 7'b0010011);
+            instruction_memory[13] = encode_i(12'h300, 5'd20, 3'b011, 5'd0, 7'b1110011); // clear mstatus.MPP
+            instruction_memory[14] = encode_i(12'd128, 5'd0, 3'b000, 5'd14, 7'b0010011);
+            instruction_memory[15] = encode_i(12'h341, 5'd14, 3'b001, 5'd0, 7'b1110011); // csrw mepc, x14
+            instruction_memory[16] = 32'h30200073;                                         // mret
+
+            // U-mode code at word 32
+            instruction_memory[32] = encode_i(12'hc00, 5'd0, 3'b010, 5'd1, 7'b1110011);  // rdcycle
+            instruction_memory[33] = encode_i(12'hc03, 5'd0, 3'b010, 5'd2, 7'b1110011);  // hpmcounter3
+            instruction_memory[34] = encode_i(12'hc01, 5'd0, 3'b010, 5'd3, 7'b1110011);  // rdtime
+            instruction_memory[35] = encode_i(12'hc82, 5'd0, 3'b010, 5'd4, 7'b1110011);  // rdinstreth
+            instruction_memory[36] = 32'h00000073;
+            instruction_memory[37] = 32'h0000006f;
+
+            // Trap handler at word 48: log mcause nibbles in x26, skip the trapping instruction
+            instruction_memory[48] = encode_i(12'h342, 5'd0, 3'b010, 5'd24, 7'b1110011);
+            instruction_memory[49] = encode_i({7'b0000000, 5'd4}, 5'd26, 3'b001, 5'd26, 7'b0010011);
+            instruction_memory[50] = encode_r(7'b0000000, 5'd24, 5'd26, 3'b110, 5'd26, 7'b0110011);
+            instruction_memory[51] = encode_i(12'h341, 5'd0, 3'b010, 5'd25, 7'b1110011);
+            instruction_memory[52] = encode_i(12'd4, 5'd25, 3'b000, 5'd25, 7'b0010011);
+            instruction_memory[53] = encode_i(12'h341, 5'd25, 3'b001, 5'd0, 7'b1110011);
+            instruction_memory[54] = 32'h30200073;
+
+            apply_reset;
+            run_cycles(150);
+
+            expect_register(5'd1,  32'h00000055, "U rdcycle blocked");
+            expect_register(5'd2,  32'h00000055, "U hpmcounter3 blocked");
+            expect_register(5'd3,  32'h00000055, "U rdtime blocked");
+            expect_register(5'd4,  32'h00000055, "U rdinstreth blocked");
+            expect_difference(5'd16, 5'd15, 32'd8, "ECALL does not retire");
+            expect_register(5'd26, 32'h02b22228, "counter mcause sequence");
+            expect_value({30'd0, dut.csr_file.privilege_mode}, 32'd0, "parked in U-mode");
+            expect_trap(32'd2, 32'd28, instruction_memory[7], "csrw cycle is illegal");
+
+            // mcounteren = CY|TM|IR: user reads work, hpmcounter3 still traps
+            clear_memories;
+            user_hpm_read = encode_i(12'hc03, 5'd0, 3'b010, 5'd7, 7'b1110011);
+            instruction_memory[0]  = encode_i(12'd7, 5'd0, 3'b000, 5'd12, 7'b0010011);
+            instruction_memory[1]  = encode_i(12'h306, 5'd12, 3'b001, 5'd0, 7'b1110011); // csrw mcounteren, x12
+            instruction_memory[2]  = encode_i(12'h306, 5'd0, 3'b010, 5'd13, 7'b1110011);
+            instruction_memory[3]  = encode_i(-12'sd1, 5'd0, 3'b000, 5'd12, 7'b0010011);
+            instruction_memory[4]  = encode_i(12'h306, 5'd12, 3'b001, 5'd0, 7'b1110011); // WARL: only bits 2:0
+            instruction_memory[5]  = encode_i(12'h306, 5'd0, 3'b010, 5'd14, 7'b1110011);
+            instruction_memory[6]  = encode_i(12'd3, 5'd0, 3'b000, 5'd20, 7'b0010011);
+            instruction_memory[7]  = encode_i({7'b0000000, 5'd11}, 5'd20, 3'b001, 5'd20, 7'b0010011);
+            instruction_memory[8]  = encode_i(12'h300, 5'd20, 3'b011, 5'd0, 7'b1110011);
+            instruction_memory[9]  = encode_i(12'd128, 5'd0, 3'b000, 5'd11, 7'b0010011);
+            instruction_memory[10] = encode_i(12'h341, 5'd11, 3'b001, 5'd0, 7'b1110011);
+            instruction_memory[11] = 32'h30200073;
+
+            instruction_memory[32] = encode_i(12'hc00, 5'd0, 3'b010, 5'd1, 7'b1110011);  // rdcycle
+            instruction_memory[33] = encode_i(12'hc00, 5'd0, 3'b010, 5'd2, 7'b1110011);  // rdcycle
+            instruction_memory[34] = encode_i(12'hc02, 5'd0, 3'b010, 5'd3, 7'b1110011);  // rdinstret
+            instruction_memory[35] = encode_i(12'hc81, 5'd0, 3'b010, 5'd4, 7'b1110011);  // rdtimeh
+            instruction_memory[36] = encode_i(12'hc80, 5'd0, 3'b010, 5'd5, 7'b1110011);  // rdcycleh
+            instruction_memory[37] = encode_i(12'hc82, 5'd0, 3'b010, 5'd6, 7'b1110011);  // rdinstreth
+            instruction_memory[38] = user_hpm_read;
+
+            apply_reset;
+            run_cycles(40);
+
+            expect_register(5'd13, 32'd7,        "mcounteren write");
+            expect_register(5'd14, 32'd7,        "mcounteren WARL");
+            expect_difference(5'd2, 5'd1, 32'd1, "U rdcycle allowed");
+            expect_register(5'd3,  32'd14,       "U rdinstret value");
+            expect_register(5'd4,  32'h12345678, "U rdtimeh allowed");
+            expect_register(5'd5,  32'd0,        "U rdcycleh allowed");
+            expect_register(5'd6,  32'd0,        "U rdinstreth allowed");
+            expect_trap(32'd2, 32'd152, user_hpm_read, "U hpmcounter3 still illegal");
+        end
+    endtask
+
     initial begin
         clk = 1'b0;
         reset = 1'b1;
         error_count = 0;
+        time_value = 64'h12345678_9abcdef0;
         clear_memories;
 
         test_alu_and_upper_immediates;
@@ -630,6 +812,7 @@ module rv32_core_tb;
         test_traps;
         test_zicsr_and_mret;
         test_m_extension;
+        test_zicntr;
 
         if (error_count == 0)
             $display("PASS: all RV32 pipelined tests passed");

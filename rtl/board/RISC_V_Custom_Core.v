@@ -10,6 +10,8 @@ module RISC_V_Custom_Core (
     reg [1:0] reset_synchronizer;
     reg       pass_latched;
     reg       fail_latched;
+    // Stand-in for the SoC timer's mtime until the SoC stage exists.
+    reg [63:0] time_counter;
 
     wire core_clock;
     wire pll_locked;
@@ -88,6 +90,7 @@ module RISC_V_Custom_Core (
         .data_write_strobe(data_write_strobe),
         .data_read_data(data_read_data),
         .data_access_fault(data_access_fault),
+        .time_value(time_counter),
         .trap_valid(trap_valid),
         .trap_cause(trap_cause),
         .trap_pc(trap_pc),
@@ -99,6 +102,13 @@ module RISC_V_Custom_Core (
         .trace_rd_address(trace_rd_address),
         .trace_rd_data(trace_rd_data)
     );
+
+    always @(posedge core_clock) begin
+        if (reset)
+            time_counter <= 64'd0;
+        else
+            time_counter <= time_counter + 64'd1;
+    end
 
     always @(posedge core_clock) begin
         if (reset) begin

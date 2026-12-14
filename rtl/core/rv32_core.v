@@ -17,6 +17,9 @@ module rv32_core #(
     input  wire [31:0] data_read_data,
     input  wire        data_access_fault,
 
+    // Platform real-time counter (mtime), read through time/timeh
+    input  wire [63:0] time_value,
+
     output reg         trap_valid,
     output reg  [31:0] trap_cause,
     output reg  [31:0] trap_pc,
@@ -300,6 +303,8 @@ module rv32_core #(
         .trap_pc(trap_event_pc),
         .trap_value(trap_event_value),
         .mret(mret_commit),
+        .instret_increment(trace_valid),
+        .time_value(time_value),
         .privilege_mode(privilege_mode),
         .mtvec(mtvec),
         .mepc(mepc)
