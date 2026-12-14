@@ -31,7 +31,12 @@ module rv32_csr_file #(
 
     output reg  [1:0]  privilege_mode,
     output wire [31:0] mtvec,
-    output wire [31:0] mepc
+    output wire [31:0] mepc,
+
+    // PMP entries 0-3 for the checkers, and a committed write to any PMP CSR
+    output wire [31:0]  pmp_cfg,
+    output wire [127:0] pmp_addr,
+    output wire         pmp_csr_write
 );
 
     reg        mstatus_mie;
@@ -48,7 +53,10 @@ module rv32_csr_file #(
     reg [2:0]  mcounteren_reg;
     reg        inhibit_cy;
     reg        inhibit_ir;
+    reg [31:0] pmpcfg0_reg;
+    reg [31:0] pmpaddr_reg [0:3];
 
+    integer    entry;
     reg        address_exists;
     wire [31:0] mstatus_value;
     wire [31:0] mcounteren_value;
@@ -75,6 +83,44 @@ module rv32_csr_file #(
     assign mtvec = mtvec_reg;
     assign mepc  = mepc_reg;
 
+    assign pmp_cfg  = pmpcfg0_reg;
+    assign pmp_addr = {pmpaddr_reg[3], pmpaddr_reg[2], pmpaddr_reg[1], pmpaddr_reg[0]};
+
+    function is_pmp_csr;
+        input [11:0] address;
+        begin
+            is_pmp_csr = (address[11:4] == 8'h3A) ||
+                         ((address >= `CSR_PMPADDR0) && (address <= `CSR_PMPADDR63));
+        end
+    endfunction
+
+    // WARL: reserved bits 6:5 read as zero, and W without R is dropped.
+    function [7:0] legal_pmpcfg;
+        input [7:0] value;
+        begin
+            legal_pmpcfg = {value[`PMP_L], 2'b00, value[`PMP_A_HI:`PMP_A_LO],
+                            value[`PMP_X], value[`PMP_W] && value[`PMP_R],
+                            value[`PMP_R]};
+        end
+    endfunction
+
+    function locks_lower_pmpaddr;
+        input [7:0] cfg;
+        begin
+            locks_lower_pmpaddr = cfg[`PMP_L] &&
+                                  (cfg[`PMP_A_HI:`PMP_A_LO] == `PMP_A_TOR);
+        end
+    endfunction
+
+    // pmpaddrN is also locked when entry N+1 is a locked TOR entry.
+    wire [3:0] pmpaddr_locked;
+    assign pmpaddr_locked[0] = pmpcfg0_reg[0  + `PMP_L] || locks_lower_pmpaddr(pmpcfg0_reg[15:8]);
+    assign pmpaddr_locked[1] = pmpcfg0_reg[8  + `PMP_L] || locks_lower_pmpaddr(pmpcfg0_reg[23:16]);
+    assign pmpaddr_locked[2] = pmpcfg0_reg[16 + `PMP_L] || locks_lower_pmpaddr(pmpcfg0_reg[31:24]);
+    assign pmpaddr_locked[3] = pmpcfg0_reg[24 + `PMP_L];
+
+    assign pmp_csr_write = write_enable && is_pmp_csr(write_address);
+
     always @(*) begin
         address_exists = 1'b1;
         case (read_address)
@@ -100,9 +146,14 @@ module rv32_csr_file #(
             `CSR_MINSTRETH, `CSR_INSTRETH: read_data = minstret_reg[63:32];
             `CSR_TIME:      read_data = time_value[31:0];
             `CSR_TIMEH:     read_data = time_value[63:32];
+            `CSR_PMPCFG0:   read_data = pmpcfg0_reg;
+            `CSR_PMPADDR0:  read_data = pmpaddr_reg[0];
+            `CSR_PMPADDR1:  read_data = pmpaddr_reg[1];
+            `CSR_PMPADDR2:  read_data = pmpaddr_reg[2];
+            `CSR_PMPADDR3:  read_data = pmpaddr_reg[3];
             default: begin
                 read_data      = 32'd0;
-                address_exists = hpm_csr;
+                address_exists = hpm_csr || is_pmp_csr(read_address);
             end
         endcase
     end
@@ -129,6 +180,11 @@ module rv32_csr_file #(
             mcounteren_reg <= 3'd0;
             inhibit_cy     <= 1'b0;
             inhibit_ir     <= 1'b0;
+            pmpcfg0_reg    <= 32'd0;
+            pmpaddr_reg[0] <= 32'd0;
+            pmpaddr_reg[1] <= 32'd0;
+            pmpaddr_reg[2] <= 32'd0;
+            pmpaddr_reg[3] <= 32'd0;
         end else if (trap_enter) begin
             privilege_mode <= `PRIV_M;
             mstatus_mpie   <= mstatus_mie;
@@ -163,6 +219,15 @@ module rv32_csr_file #(
                     inhibit_cy <= write_data[`COUNTER_CY];
                     inhibit_ir <= write_data[`COUNTER_IR];
                 end
+                `CSR_PMPCFG0: begin
+                    for (entry = 0; entry < 4; entry = entry + 1)
+                        if (!pmpcfg0_reg[8*entry + `PMP_L])
+                            pmpcfg0_reg[8*entry +: 8] <= legal_pmpcfg(write_data[8*entry +: 8]);
+                end
+                `CSR_PMPADDR0: if (!pmpaddr_locked[0]) pmpaddr_reg[0] <= write_data;
+                `CSR_PMPADDR1: if (!pmpaddr_locked[1]) pmpaddr_reg[1] <= write_data;
+                `CSR_PMPADDR2: if (!pmpaddr_locked[2]) pmpaddr_reg[2] <= write_data;
+                `CSR_PMPADDR3: if (!pmpaddr_locked[3]) pmpaddr_reg[3] <= write_data;
                 default: ;
             endcase
         end

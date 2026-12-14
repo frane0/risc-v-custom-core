@@ -245,6 +245,18 @@ module rv32_core_tb;
         end
     endtask
 
+    // Three instructions from word `index`: pmpaddr0 = all ones, pmpcfg0 = NAPOT|RWX,
+    // so U-mode may access everything.
+    task open_pmp_for_user;
+        input integer index;
+        input [4:0] scratch;
+        begin
+            instruction_memory[index]     = encode_i(-12'sd1, 5'd0, 3'b000, scratch, 7'b0010011);
+            instruction_memory[index + 1] = encode_i(12'h3b0, scratch, 3'b001, 5'd0, 7'b1110011);
+            instruction_memory[index + 2] = encode_i(12'h3a0, 5'd31, 3'b101, 5'd0, 7'b1110011);
+        end
+    endtask
+
     task expect_trap;
         input [31:0] expected_cause;
         input [31:0] expected_pc;
@@ -516,11 +528,12 @@ module rv32_core_tb;
             instruction_memory[20] = encode_i(12'd3, 5'd0, 3'b000, 5'd15, 7'b0010011);
             instruction_memory[21] = encode_i({7'b0000000, 5'd11}, 5'd15, 3'b001, 5'd15, 7'b0010011);
             instruction_memory[22] = encode_i(12'h300, 5'd15, 3'b011, 5'd0, 7'b1110011); // clear mstatus.MPP
-            instruction_memory[23] = encode_i(12'd128, 5'd0, 3'b000, 5'd14, 7'b0010011);
-            instruction_memory[24] = encode_i(12'h341, 5'd14, 3'b001, 5'd0, 7'b1110011); // csrw mepc, x14
-            instruction_memory[25] = 32'h30200073;                                         // mret
-            instruction_memory[26] = encode_i(12'd1, 5'd0, 3'b000, 5'd20, 7'b0010011);   // must be flushed
-            instruction_memory[27] = encode_i(12'd1, 5'd0, 3'b000, 5'd21, 7'b0010011);   // must be flushed
+            open_pmp_for_user(23, 5'd31);
+            instruction_memory[26] = encode_i(12'd128, 5'd0, 3'b000, 5'd14, 7'b0010011);
+            instruction_memory[27] = encode_i(12'h341, 5'd14, 3'b001, 5'd0, 7'b1110011); // csrw mepc, x14
+            instruction_memory[28] = 32'h30200073;                                         // mret
+            instruction_memory[29] = encode_i(12'd1, 5'd0, 3'b000, 5'd20, 7'b0010011);   // must be flushed
+            instruction_memory[30] = encode_i(12'd1, 5'd0, 3'b000, 5'd21, 7'b0010011);   // must be flushed
 
             // U-mode code
             instruction_memory[32] = illegal_csr_access;
@@ -728,9 +741,10 @@ module rv32_core_tb;
             instruction_memory[11] = encode_i(12'd3, 5'd0, 3'b000, 5'd20, 7'b0010011);
             instruction_memory[12] = encode_i({7'b0000000, 5'd11}, 5'd20, 3'b001, 5'd20, 7'b0010011);
             instruction_memory[13] = encode_i(12'h300, 5'd20, 3'b011, 5'd0, 7'b1110011); // clear mstatus.MPP
-            instruction_memory[14] = encode_i(12'd128, 5'd0, 3'b000, 5'd14, 7'b0010011);
-            instruction_memory[15] = encode_i(12'h341, 5'd14, 3'b001, 5'd0, 7'b1110011); // csrw mepc, x14
-            instruction_memory[16] = 32'h30200073;                                         // mret
+            open_pmp_for_user(14, 5'd31);
+            instruction_memory[17] = encode_i(12'd128, 5'd0, 3'b000, 5'd14, 7'b0010011);
+            instruction_memory[18] = encode_i(12'h341, 5'd14, 3'b001, 5'd0, 7'b1110011); // csrw mepc, x14
+            instruction_memory[19] = 32'h30200073;                                         // mret
 
             // U-mode code at word 32
             instruction_memory[32] = encode_i(12'hc00, 5'd0, 3'b010, 5'd1, 7'b1110011);  // rdcycle
@@ -773,9 +787,10 @@ module rv32_core_tb;
             instruction_memory[6]  = encode_i(12'd3, 5'd0, 3'b000, 5'd20, 7'b0010011);
             instruction_memory[7]  = encode_i({7'b0000000, 5'd11}, 5'd20, 3'b001, 5'd20, 7'b0010011);
             instruction_memory[8]  = encode_i(12'h300, 5'd20, 3'b011, 5'd0, 7'b1110011);
-            instruction_memory[9]  = encode_i(12'd128, 5'd0, 3'b000, 5'd11, 7'b0010011);
-            instruction_memory[10] = encode_i(12'h341, 5'd11, 3'b001, 5'd0, 7'b1110011);
-            instruction_memory[11] = 32'h30200073;
+            open_pmp_for_user(9, 5'd31);
+            instruction_memory[12] = encode_i(12'd128, 5'd0, 3'b000, 5'd11, 7'b0010011);
+            instruction_memory[13] = encode_i(12'h341, 5'd11, 3'b001, 5'd0, 7'b1110011);
+            instruction_memory[14] = 32'h30200073;
 
             instruction_memory[32] = encode_i(12'hc00, 5'd0, 3'b010, 5'd1, 7'b1110011);  // rdcycle
             instruction_memory[33] = encode_i(12'hc00, 5'd0, 3'b010, 5'd2, 7'b1110011);  // rdcycle
@@ -791,11 +806,181 @@ module rv32_core_tb;
             expect_register(5'd13, 32'd7,        "mcounteren write");
             expect_register(5'd14, 32'd7,        "mcounteren WARL");
             expect_difference(5'd2, 5'd1, 32'd1, "U rdcycle allowed");
-            expect_register(5'd3,  32'd14,       "U rdinstret value");
+            expect_register(5'd3,  32'd17,       "U rdinstret value");
             expect_register(5'd4,  32'h12345678, "U rdtimeh allowed");
             expect_register(5'd5,  32'd0,        "U rdcycleh allowed");
             expect_register(5'd6,  32'd0,        "U rdinstreth allowed");
             expect_trap(32'd2, 32'd152, user_hpm_read, "U hpmcounter3 still illegal");
+        end
+    endtask
+
+    // Handler at word 48: mcause nibbles into x26, sum of mtval into x28,
+    // then resume after the trapping instruction.
+    task write_logging_handler;
+        begin
+            instruction_memory[48] = encode_i(12'h342, 5'd0, 3'b010, 5'd24, 7'b1110011);
+            instruction_memory[49] = encode_i({7'b0000000, 5'd4}, 5'd26, 3'b001, 5'd26, 7'b0010011);
+            instruction_memory[50] = encode_r(7'b0000000, 5'd24, 5'd26, 3'b110, 5'd26, 7'b0110011);
+            instruction_memory[51] = encode_i(12'h343, 5'd0, 3'b010, 5'd27, 7'b1110011);
+            instruction_memory[52] = encode_r(7'b0000000, 5'd27, 5'd28, 3'b000, 5'd28, 7'b0110011);
+            instruction_memory[53] = encode_i(12'h341, 5'd0, 3'b010, 5'd25, 7'b1110011);
+            instruction_memory[54] = encode_i(12'd4, 5'd25, 3'b000, 5'd25, 7'b0010011);
+            instruction_memory[55] = encode_i(12'h341, 5'd25, 3'b001, 5'd0, 7'b1110011);
+            instruction_memory[56] = 32'h30200073;
+        end
+    endtask
+
+    task test_pmp;
+        begin
+            $display("TEST: PMP");
+
+            // Reset state: no entry is active, so U-mode cannot even fetch
+            clear_memories;
+            instruction_memory[0] = encode_i(12'd3, 5'd0, 3'b000, 5'd15, 7'b0010011);
+            instruction_memory[1] = encode_i({7'b0000000, 5'd11}, 5'd15, 3'b001, 5'd15, 7'b0010011);
+            instruction_memory[2] = encode_i(12'h300, 5'd15, 3'b011, 5'd0, 7'b1110011);  // clear mstatus.MPP
+            instruction_memory[3] = encode_i(12'd128, 5'd0, 3'b000, 5'd14, 7'b0010011);
+            instruction_memory[4] = encode_i(12'h341, 5'd14, 3'b001, 5'd0, 7'b1110011);  // csrw mepc, x14
+            instruction_memory[5] = 32'h30200073;                                          // mret
+
+            apply_reset;
+            run_cycles(15);
+
+            expect_trap(32'd1, 32'd128, 32'd128, "U fetch with no PMP entry");
+
+            // U-mode data checks:
+            //   entry0 NA4   0x1000           R
+            //   entry1 NAPOT 0x1010-0x101F    X only
+            //   entry2 TOR   0x1014-0x103F    R (overlaps entry1, which wins)
+            //   entry3 NAPOT everything       RWX
+            clear_memories;
+            data_memory[0] = 32'haaaa5555;
+            data_memory[8] = 32'h12345678;
+            instruction_memory[0]  = encode_i(12'd0, 5'd0, 3'b000, 5'd26, 7'b0010011);
+            instruction_memory[1]  = encode_i(12'd0, 5'd0, 3'b000, 5'd28, 7'b0010011);
+            instruction_memory[2]  = encode_i(12'h055, 5'd0, 3'b000, 5'd5, 7'b0010011);
+            instruction_memory[3]  = encode_i(12'd192, 5'd0, 3'b000, 5'd12, 7'b0010011);
+            instruction_memory[4]  = encode_i(12'h305, 5'd12, 3'b001, 5'd0, 7'b1110011); // csrw mtvec, x12
+            instruction_memory[5]  = encode_i(12'h400, 5'd0, 3'b000, 5'd2, 7'b0010011);
+            instruction_memory[6]  = encode_i(12'h3b0, 5'd2, 3'b001, 5'd0, 7'b1110011);  // pmpaddr0
+            instruction_memory[7]  = encode_i(12'h405, 5'd0, 3'b000, 5'd2, 7'b0010011);
+            instruction_memory[8]  = encode_i(12'h3b1, 5'd2, 3'b001, 5'd0, 7'b1110011);  // pmpaddr1
+            instruction_memory[9]  = encode_i(12'h410, 5'd0, 3'b000, 5'd2, 7'b0010011);
+            instruction_memory[10] = encode_i(12'h3b2, 5'd2, 3'b001, 5'd0, 7'b1110011);  // pmpaddr2
+            instruction_memory[11] = encode_i(-12'sd1, 5'd0, 3'b000, 5'd2, 7'b0010011);
+            instruction_memory[12] = encode_i(12'h3b3, 5'd2, 3'b001, 5'd0, 7'b1110011);  // pmpaddr3
+            instruction_memory[13] = encode_u(20'h1f092, 5'd1, 7'b0110111);
+            instruction_memory[14] = encode_i(12'hc11, 5'd1, 3'b000, 5'd1, 7'b0010011);  // x1 = 0x1f091c11
+            instruction_memory[15] = encode_i(12'h3a0, 5'd1, 3'b001, 5'd0, 7'b1110011);  // pmpcfg0
+            instruction_memory[16] = encode_i(12'h3a0, 5'd0, 3'b010, 5'd3, 7'b1110011);
+            instruction_memory[17] = encode_u(20'h00001, 5'd10, 7'b0110111);
+            instruction_memory[18] = encode_i(12'h077, 5'd0, 3'b000, 5'd7, 7'b0010011);
+            instruction_memory[19] = encode_i(12'd3, 5'd0, 3'b000, 5'd15, 7'b0010011);
+            instruction_memory[20] = encode_i({7'b0000000, 5'd11}, 5'd15, 3'b001, 5'd15, 7'b0010011);
+            instruction_memory[21] = encode_i(12'h300, 5'd15, 3'b011, 5'd0, 7'b1110011);
+            instruction_memory[22] = encode_i(12'd128, 5'd0, 3'b000, 5'd14, 7'b0010011);
+            instruction_memory[23] = encode_i(12'h341, 5'd14, 3'b001, 5'd0, 7'b1110011);
+            instruction_memory[24] = 32'h30200073;
+
+            // U-mode code at word 32
+            instruction_memory[32] = encode_i(12'h000, 5'd10, 3'b010, 5'd4, 7'b0000011);  // lw 0x1000: R ok
+            instruction_memory[33] = encode_s(12'h000, 5'd7, 5'd10, 3'b010, 7'b0100011);  // sw 0x1000: fault
+            instruction_memory[34] = encode_i(12'h018, 5'd10, 3'b010, 5'd5, 7'b0000011);  // lw 0x1018: entry1 X only
+            instruction_memory[35] = encode_i(12'h020, 5'd10, 3'b010, 5'd6, 7'b0000011);  // lw 0x1020: TOR R ok
+            instruction_memory[36] = encode_s(12'h020, 5'd7, 5'd10, 3'b010, 7'b0100011);  // sw 0x1020: fault
+            instruction_memory[37] = encode_s(12'h03c, 5'd7, 5'd10, 3'b010, 7'b0100011);  // sw 0x103C: TOR fault
+            instruction_memory[38] = encode_s(12'h040, 5'd7, 5'd10, 3'b010, 7'b0100011);  // sw 0x1040: entry3 ok
+            instruction_memory[39] = 32'h00000073;
+            instruction_memory[40] = 32'h0000006f;
+            write_logging_handler;
+
+            apply_reset;
+            run_cycles(150);
+
+            expect_register(5'd3,  32'h1f091c11, "pmpcfg0 readback");
+            expect_register(5'd4,  32'haaaa5555, "U load NA4 R");
+            expect_register(5'd5,  32'h00000055, "U load X-only blocked");
+            expect_register(5'd6,  32'h12345678, "U load TOR R");
+            expect_value(data_memory[0],  32'haaaa5555, "U store NA4 blocked");
+            expect_value(data_memory[8],  32'h12345678, "U store TOR blocked");
+            expect_value(data_memory[15], 32'h00000000, "U store TOR top blocked");
+            expect_value(data_memory[16], 32'h00000077, "U store NAPOT all ok");
+            expect_register(5'd26, 32'h00075778, "PMP mcause sequence");
+            expect_register(5'd28, 32'h00004074, "PMP mtval sum");
+            expect_value({30'd0, dut.csr_file.privilege_mode}, 32'd0, "parked in U-mode");
+            expect_trap(32'd7, 32'd132, 32'h00001000, "first PMP store fault");
+
+            // M-mode: WARL, unimplemented CSRs, unlocked entries ignored,
+            // locking with an immediate re-fetch, and lock write protection
+            clear_memories;
+            instruction_memory[0]  = encode_i(12'd0, 5'd0, 3'b000, 5'd26, 7'b0010011);
+            instruction_memory[1]  = encode_i(12'd0, 5'd0, 3'b000, 5'd28, 7'b0010011);
+            instruction_memory[2]  = encode_i(12'd0, 5'd0, 3'b000, 5'd9, 7'b0010011);
+            instruction_memory[3]  = encode_i(12'd0, 5'd0, 3'b000, 5'd11, 7'b0010011);
+            instruction_memory[4]  = encode_i(12'd192, 5'd0, 3'b000, 5'd12, 7'b0010011);
+            instruction_memory[5]  = encode_i(12'h305, 5'd12, 3'b001, 5'd0, 7'b1110011);
+            instruction_memory[6]  = encode_i(12'h3a0, 5'd22, 3'b101, 5'd0, 7'b1110011); // csrwi pmpcfg0, NA4|X|W
+            instruction_memory[7]  = encode_i(12'h3a0, 5'd0, 3'b010, 5'd3, 7'b1110011);
+            instruction_memory[8]  = encode_i(12'h3a0, 5'd0, 3'b101, 5'd0, 7'b1110011);  // csrwi pmpcfg0, 0
+            instruction_memory[9]  = encode_i(12'h3a1, 5'd0, 3'b010, 5'd4, 7'b1110011);  // pmpcfg1
+            instruction_memory[10] = encode_i(-12'sd1, 5'd0, 3'b000, 5'd2, 7'b0010011);
+            instruction_memory[11] = encode_i(12'h3b4, 5'd2, 3'b001, 5'd0, 7'b1110011);  // csrw pmpaddr4
+            instruction_memory[12] = encode_i(12'h3b4, 5'd0, 3'b010, 5'd5, 7'b1110011);
+            instruction_memory[13] = encode_i(12'h3ef, 5'd0, 3'b010, 5'd6, 7'b1110011);  // pmpaddr63
+            instruction_memory[14] = encode_i(12'h3a3, 5'd2, 3'b001, 5'd0, 7'b1110011);  // csrw pmpcfg3
+            instruction_memory[15] = encode_i(12'h3a3, 5'd0, 3'b010, 5'd8, 7'b1110011);
+            instruction_memory[16] = encode_i(12'd45, 5'd0, 3'b000, 5'd2, 7'b0010011);
+            instruction_memory[17] = encode_i(12'h3b0, 5'd2, 3'b001, 5'd0, 7'b1110011);  // pmpaddr0 = word 45
+            instruction_memory[18] = encode_i(12'h3a0, 5'd17, 3'b101, 5'd0, 7'b1110011); // NA4|R, unlocked
+            instruction_memory[19] = encode_j(21'd104, 5'd1, 7'b1101111);                 // call word 45
+            instruction_memory[20] = encode_i(12'h091, 5'd0, 3'b000, 5'd2, 7'b0010011);
+            instruction_memory[21] = encode_i(12'd24, 5'd0, 3'b000, 5'd13, 7'b0010011);
+            instruction_memory[22] = encode_i(12'h3b0, 5'd13, 3'b001, 5'd0, 7'b1110011); // pmpaddr0 = word 24
+            instruction_memory[23] = encode_i(12'h3a0, 5'd2, 3'b001, 5'd0, 7'b1110011);  // L|NA4|R
+            instruction_memory[24] = encode_i(12'd1, 5'd0, 3'b000, 5'd11, 7'b0010011);   // must fault on re-fetch
+            instruction_memory[25] = encode_i(12'h3a0, 5'd0, 3'b010, 5'd16, 7'b1110011);
+            instruction_memory[26] = encode_i(12'h3a0, 5'd0, 3'b101, 5'd0, 7'b1110011);  // ignored
+            instruction_memory[27] = encode_i(12'h3a0, 5'd0, 3'b010, 5'd17, 7'b1110011);
+            instruction_memory[28] = encode_i(12'h100, 5'd0, 3'b000, 5'd2, 7'b0010011);
+            instruction_memory[29] = encode_i(12'h3b0, 5'd2, 3'b001, 5'd0, 7'b1110011);  // ignored
+            instruction_memory[30] = encode_i(12'h3b0, 5'd0, 3'b010, 5'd18, 7'b1110011);
+            instruction_memory[31] = encode_i(12'h7ff, 5'd0, 3'b000, 5'd2, 7'b0010011);
+            instruction_memory[32] = encode_i(12'd1, 5'd2, 3'b000, 5'd2, 7'b0010011);
+            instruction_memory[33] = encode_i(12'h3b1, 5'd2, 3'b001, 5'd0, 7'b1110011);  // pmpaddr1 = 0x800
+            instruction_memory[34] = encode_i(12'd1, 5'd2, 3'b000, 5'd2, 7'b0010011);
+            instruction_memory[35] = encode_i(12'h3b2, 5'd2, 3'b001, 5'd0, 7'b1110011);  // pmpaddr2 = 0x801
+            instruction_memory[36] = encode_u(20'h008f0, 5'd2, 7'b0110111);
+            instruction_memory[37] = encode_i(12'h3a0, 5'd2, 3'b001, 5'd0, 7'b1110011);  // entry2 L|TOR|RWX
+            instruction_memory[38] = encode_i(12'h3a0, 5'd0, 3'b010, 5'd19, 7'b1110011);
+            instruction_memory[39] = encode_i(12'h3b1, 5'd0, 3'b001, 5'd0, 7'b1110011);  // ignored: TOR lock
+            instruction_memory[40] = encode_i(12'h3b1, 5'd0, 3'b010, 5'd20, 7'b1110011);
+            instruction_memory[41] = encode_i(12'h3b2, 5'd0, 3'b001, 5'd0, 7'b1110011);  // ignored: own lock
+            instruction_memory[42] = encode_i(12'h3b2, 5'd0, 3'b010, 5'd21, 7'b1110011);
+            instruction_memory[43] = 32'h00000073;
+            instruction_memory[44] = 32'h0000006f;
+            instruction_memory[45] = encode_i(12'd1, 5'd0, 3'b000, 5'd9, 7'b0010011);
+            instruction_memory[46] = encode_i(12'd0, 5'd1, 3'b000, 5'd0, 7'b1100111);    // ret
+            write_logging_handler;
+
+            apply_reset;
+            run_cycles(150);
+
+            expect_register(5'd3,  32'h00000014, "pmpcfg WARL drops W without R");
+            expect_register(5'd4,  32'd0,        "pmpcfg1 reads zero");
+            expect_register(5'd5,  32'd0,        "pmpaddr4 reads zero");
+            expect_register(5'd6,  32'd0,        "pmpaddr63 reads zero");
+            expect_register(5'd8,  32'd0,        "pmpcfg3 reads zero");
+            expect_register(5'd9,  32'd1,        "M ignores unlocked entry");
+            expect_register(5'd11, 32'd0,        "locked entry re-fetch faults");
+            expect_register(5'd16, 32'h00000091, "pmpcfg0 locked");
+            expect_register(5'd17, 32'h00000091, "locked pmpcfg write ignored");
+            expect_register(5'd18, 32'd24,       "locked pmpaddr write ignored");
+            expect_register(5'd19, 32'h008f0091, "entry2 TOR locked");
+            expect_register(5'd20, 32'h00000800, "TOR lock protects pmpaddr1");
+            expect_register(5'd21, 32'h00000801, "locked pmpaddr2");
+            expect_register(5'd26, 32'h0000001b, "M PMP mcause sequence");
+            expect_register(5'd28, 32'h00000060, "M PMP mtval sum");
+            expect_trap(32'd1, 32'd96, 32'd96, "M fetch from locked entry");
         end
     endtask
 
@@ -813,6 +998,7 @@ module rv32_core_tb;
         test_zicsr_and_mret;
         test_m_extension;
         test_zicntr;
+        test_pmp;
 
         if (error_count == 0)
             $display("PASS: all RV32 pipelined tests passed");

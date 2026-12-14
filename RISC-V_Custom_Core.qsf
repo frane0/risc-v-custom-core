@@ -64,6 +64,7 @@ set_global_assignment -name VERILOG_FILE rtl/core/idex/rv32_regfile.v
 set_global_assignment -name VERILOG_FILE rtl/core/memwb/rv32_memwb_stage.v
 set_global_assignment -name VERILOG_FILE rtl/core/memwb/rv32_lsu.v
 set_global_assignment -name VERILOG_FILE rtl/core/memwb/rv32_csr_file.v
+set_global_assignment -name VERILOG_FILE rtl/mem_if/rv32_pmp.v
 set_global_assignment -name VERILOG_FILE rtl/sim_models/simple_imem.v
 set_global_assignment -name VERILOG_FILE rtl/sim_models/simple_dmem.v
 set_global_assignment -name SEARCH_PATH rtl/include
@@ -106,8 +107,8 @@ set_location_assignment PIN_Y12 -to LEDG[8]
 
 set_global_assignment -name STRATIX_DEVICE_IO_STANDARD LVTTL
 set_global_assignment -name RESERVE_ALL_UNUSED_PINS "AS INPUT TRI-STATED"
-set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
 set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
 set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
 set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
 set_global_assignment -name RESERVE_ALL_UNUSED_PINS_NO_OUTPUT_GND "AS INPUT TRI-STATED"
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

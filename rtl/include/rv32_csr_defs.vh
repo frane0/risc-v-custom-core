@@ -25,6 +25,27 @@
 `define CSR_MTVAL      12'h343
 `define CSR_MIP        12'h344
 
+// Physical memory protection; pmpcfg0-15 and pmpaddr0-63 all exist, only
+// entries 0-3 are implemented.
+`define CSR_PMPCFG0    12'h3A0
+`define CSR_PMPADDR0   12'h3B0
+`define CSR_PMPADDR1   12'h3B1
+`define CSR_PMPADDR2   12'h3B2
+`define CSR_PMPADDR3   12'h3B3
+`define CSR_PMPADDR63  12'h3EF
+
+// pmpNcfg fields
+`define PMP_R          0
+`define PMP_W          1
+`define PMP_X          2
+`define PMP_A_LO       3
+`define PMP_A_HI       4
+`define PMP_L          7
+`define PMP_A_OFF      2'd0
+`define PMP_A_TOR      2'd1
+`define PMP_A_NA4      2'd2
+`define PMP_A_NAPOT    2'd3
+
 // Machine counters
 `define CSR_MCYCLE     12'hB00
 `define CSR_MINSTRET   12'hB02

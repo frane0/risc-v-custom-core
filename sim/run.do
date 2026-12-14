@@ -17,6 +17,7 @@ vlog -work work +incdir+rtl/include \
     rtl/core/memwb/rv32_lsu.v \
     rtl/core/memwb/rv32_memwb_stage.v \
     rtl/core/memwb/rv32_csr_file.v \
+    rtl/mem_if/rv32_pmp.v \
     rtl/core/rv32_pipe_if_idex.v \
     rtl/core/rv32_pipe_idex_memwb.v \
     rtl/core/rv32_hazard_unit.v \

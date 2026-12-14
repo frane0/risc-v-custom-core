@@ -109,6 +109,13 @@ module rv32_core #(
     wire [1:0]  privilege_mode;
     wire [31:0] mtvec;
     wire [31:0] mepc;
+    wire [31:0]  pmp_cfg;
+    wire [127:0] pmp_addr;
+    wire         pmp_csr_write;
+
+    // PMP checker outputs
+    wire        pmp_fetch_fault;
+    wire        pmp_data_fault;
 
     wire        trap_redirect_valid;
     wire [31:0] trap_redirect_target;
@@ -134,7 +141,7 @@ module rv32_core #(
         .branch_redirect_target(branch_redirect_target),
         .instruction_address(instruction_address),
         .instruction_read_data(instruction_read_data),
-        .instruction_access_fault(instruction_access_fault),
+        .instruction_access_fault(instruction_access_fault || pmp_fetch_fault),
         .if_valid(if_valid),
         .if_instruction(if_instruction),
         .if_pc(if_pc),
@@ -262,7 +269,7 @@ module rv32_core #(
         .data_write_data(data_write_data),
         .data_write_strobe(data_write_strobe),
         .data_read_data(data_read_data),
-        .data_access_fault(data_access_fault),
+        .data_access_fault(data_access_fault || pmp_data_fault),
         .csr_address(csr_address),
         .csr_write_intent(csr_write_intent),
         .csr_read_data(csr_read_data),
@@ -307,11 +314,44 @@ module rv32_core #(
         .time_value(time_value),
         .privilege_mode(privilege_mode),
         .mtvec(mtvec),
-        .mepc(mepc)
+        .mepc(mepc),
+        .pmp_cfg(pmp_cfg),
+        .pmp_addr(pmp_addr),
+        .pmp_csr_write(pmp_csr_write)
     );
 
-    assign trap_redirect_valid  = trap_event || mret_commit;
-    assign trap_redirect_target = trap_event ? mtvec : mepc;
+    rv32_pmp #(
+        .ENTRIES(4)
+    ) pmp_fetch (
+        .pmp_cfg(pmp_cfg),
+        .pmp_addr(pmp_addr),
+        .privilege_mode(privilege_mode),
+        .address(instruction_address),
+        .check_read(1'b0),
+        .check_write(1'b0),
+        .check_execute(1'b1),
+        .fault(pmp_fetch_fault)
+    );
+
+    rv32_pmp #(
+        .ENTRIES(4)
+    ) pmp_data (
+        .pmp_cfg(pmp_cfg),
+        .pmp_addr(pmp_addr),
+        .privilege_mode(privilege_mode),
+        .address(data_address),
+        .check_read(memwb_mem_read),
+        .check_write(memwb_mem_write),
+        .check_execute(1'b0),
+        .fault(pmp_data_fault)
+    );
+
+    // A committed PMP CSR write also redirects to pc+4, so the two younger
+    // instructions are re-fetched under the new permissions.
+    assign trap_redirect_valid  = trap_event || mret_commit || pmp_csr_write;
+    assign trap_redirect_target = trap_event  ? mtvec :
+                                  mret_commit ? mepc  :
+                                                memwb_pc + 32'd4;
 
     rv32_hazard_unit hazard_unit (
         .rs1_address(rs1_address),
