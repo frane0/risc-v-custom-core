@@ -24,6 +24,8 @@ module rv32_idex_stage (
 
     // Trap/MRET flush of the instruction held in ID/EX
     input  wire        mdu_abort,
+    // MEM/WB is waiting on the bus; forwarded operands are not final yet
+    input  wire        pipeline_hold,
 
     // To the hazard unit
     output wire [4:0]  rs1_address,
@@ -241,7 +243,9 @@ module rv32_idex_stage (
     assign ex_csr_write_intent = csr_write_intent;
     assign ex_mret             = instruction_commits && mret;
 
-    assign mdu_request = instruction_commits && mdu_enable;
+    // The MDU latches its operands when it starts, so it must not start while
+    // a load it may depend on is still waiting in MEM/WB.
+    assign mdu_request = instruction_commits && mdu_enable && !pipeline_hold;
     assign mdu_stall   = mdu_request && !mdu_ready;
 
     rv32_mdu mdu (
@@ -249,6 +253,7 @@ module rv32_idex_stage (
         .reset(reset),
         .request(mdu_request),
         .abort(mdu_abort),
+        .hold(pipeline_hold),
         .operation(idex_instruction[14:12]),
         .operand_a(rs1_data),
         .operand_b(rs2_data),

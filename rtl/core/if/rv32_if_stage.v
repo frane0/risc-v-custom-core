@@ -16,7 +16,10 @@ module rv32_if_stage #(
     input  wire [31:0] branch_redirect_target,
 
     output wire [31:0] instruction_address,
+    // PC of the next cycle, for synchronous instruction memories
+    output wire [31:0] instruction_next_address,
     input  wire [31:0] instruction_read_data,
+    input  wire        instruction_ready,
     input  wire        instruction_access_fault,
 
     output wire        if_valid,
@@ -29,9 +32,14 @@ module rv32_if_stage #(
     reg  [31:0] program_counter;
     reg  [31:0] next_program_counter;
 
-    assign instruction_address = program_counter;
+    wire fetch_done;
 
-    assign if_valid       = !reset;
+    assign instruction_address      = program_counter;
+    assign instruction_next_address = next_program_counter;
+
+    // A faulting fetch completes without waiting for the instruction word.
+    assign fetch_done     = instruction_ready || if_exc_valid;
+    assign if_valid       = !reset && fetch_done;
     assign if_pc          = program_counter;
     assign if_instruction = instruction_read_data;
 
@@ -57,6 +65,8 @@ module rv32_if_stage #(
             next_program_counter = program_counter;
         else if (branch_redirect_valid)
             next_program_counter = branch_redirect_target;
+        else if (!fetch_done)
+            next_program_counter = program_counter;
         else
             next_program_counter = program_counter + 32'd4;
     end

@@ -10,14 +10,25 @@ module rv32_core_tb;
     reg reset;
 
     wire [31:0] instruction_address;
+    wire [31:0] instruction_next_address;
     reg  [31:0] instruction_read_data;
     reg         instruction_access_fault;
     wire [31:0] data_address;
+    wire        data_request;
     wire [31:0] data_write_data;
     wire [3:0]  data_write_strobe;
     reg  [31:0] data_read_data;
+    wire        data_ready;
     reg         data_access_fault;
     reg  [63:0] time_value;
+    reg         software_irq;
+    reg         timer_irq;
+    reg         external_irq;
+
+    // Bus wait model: every data access is held for data_wait_cycles cycles.
+    integer     data_wait_cycles;
+    integer     data_wait_count;
+    integer     store_count;
     wire        trap_valid;
     wire [31:0] trap_cause;
     wire [31:0] trap_pc;
@@ -44,14 +55,21 @@ module rv32_core_tb;
         .clk(clk),
         .reset(reset),
         .instruction_address(instruction_address),
+        .instruction_next_address(instruction_next_address),
         .instruction_read_data(instruction_read_data),
+        .instruction_ready(1'b1),
         .instruction_access_fault(instruction_access_fault),
         .data_address(data_address),
+        .data_request(data_request),
         .data_write_data(data_write_data),
         .data_write_strobe(data_write_strobe),
         .data_read_data(data_read_data),
+        .data_ready(data_ready),
         .data_access_fault(data_access_fault),
         .time_value(time_value),
+        .software_irq(software_irq),
+        .timer_irq(timer_irq),
+        .external_irq(external_irq),
         .trap_valid(trap_valid),
         .trap_cause(trap_cause),
         .trap_pc(trap_pc),
@@ -91,8 +109,30 @@ module rv32_core_tb;
         end
     end
 
+    assign data_ready = (data_wait_count >= data_wait_cycles);
+
     always @(posedge clk) begin
-        if ((data_write_strobe != 4'b0000) &&
+        if (reset || !data_request || data_ready)
+            data_wait_count <= 0;
+        else
+            data_wait_count <= data_wait_count + 1;
+
+        if (data_request && data_ready && (data_write_strobe != 4'b0000))
+            store_count <= store_count + 1;
+    end
+
+    // Model a device that drops its request once the core takes the interrupt.
+    always @(posedge clk) begin
+        if (dut.interrupt_take) begin
+            software_irq <= 1'b0;
+            timer_irq    <= 1'b0;
+            external_irq <= 1'b0;
+        end
+    end
+
+    always @(posedge clk) begin
+        if (data_request && data_ready &&
+            (data_write_strobe != 4'b0000) &&
             (data_address >= DATA_BASE) &&
             (data_address < (DATA_BASE + 32'h00000400))) begin
             data_write_index = (data_address - DATA_BASE) >> 2;
@@ -830,6 +870,234 @@ module rv32_core_tb;
         end
     endtask
 
+    // Handler at word 48: low mcause nibbles into x26, last mcause in x24.
+    // Exceptions resume at mepc+4, interrupts at mepc.
+    task write_interrupt_handler;
+        begin
+            instruction_memory[48] = encode_i(12'h342, 5'd0, 3'b010, 5'd24, 7'b1110011);
+            instruction_memory[49] = encode_i({7'b0000000, 5'd4}, 5'd26, 3'b001, 5'd26, 7'b0010011);
+            instruction_memory[50] = encode_i(12'd15, 5'd24, 3'b111, 5'd27, 7'b0010011);
+            instruction_memory[51] = encode_r(7'b0000000, 5'd27, 5'd26, 3'b110, 5'd26, 7'b0110011);
+            instruction_memory[52] = encode_i(12'h341, 5'd0, 3'b010, 5'd25, 7'b1110011);
+            instruction_memory[53] = encode_b(13'd8, 5'd0, 5'd24, 3'b100, 7'b1100011);  // blt x24, x0
+            instruction_memory[54] = encode_i(12'd4, 5'd25, 3'b000, 5'd25, 7'b0010011);
+            instruction_memory[55] = encode_i(12'h341, 5'd25, 3'b001, 5'd0, 7'b1110011);
+            instruction_memory[56] = 32'h30200073;
+        end
+    endtask
+
+    // Words 0-6: clear x26/x9, mtvec = handler, mie = mie_value, and
+    // optionally set mstatus.MIE.
+    task write_interrupt_setup;
+        input [11:0] mie_value;
+        input        enable_mie;
+        begin
+            instruction_memory[0] = encode_i(12'd0, 5'd0, 3'b000, 5'd26, 7'b0010011);
+            instruction_memory[1] = encode_i(12'd0, 5'd0, 3'b000, 5'd9, 7'b0010011);
+            instruction_memory[2] = encode_i(12'd192, 5'd0, 3'b000, 5'd12, 7'b0010011);
+            instruction_memory[3] = encode_i(12'h305, 5'd12, 3'b001, 5'd0, 7'b1110011);
+            instruction_memory[4] = encode_i(mie_value, 5'd0, 3'b000, 5'd13, 7'b0010011);
+            instruction_memory[5] = encode_i(12'h304, 5'd13, 3'b001, 5'd0, 7'b1110011);  // csrw mie
+            instruction_memory[6] = enable_mie
+                                  ? encode_i(12'h300, 5'd8, 3'b110, 5'd0, 7'b1110011)  // csrsi mstatus, MIE
+                                  : 32'h00000013;
+        end
+    endtask
+
+    // Words 7-30: 24 x "addi x9, x9, 1"; 31: csrr x28, mip; 32: ecall; 33: loop.
+    task write_counting_loop;
+        begin
+            for (i = 7; i <= 30; i = i + 1)
+                instruction_memory[i] = encode_i(12'd1, 5'd9, 3'b000, 5'd9, 7'b0010011);
+            instruction_memory[31] = encode_i(12'h344, 5'd0, 3'b010, 5'd28, 7'b1110011);
+            instruction_memory[32] = 32'h00000073;
+            instruction_memory[33] = 32'h0000006f;
+        end
+    endtask
+
+    // Raise the interrupt lines right after the instruction at commit_pc
+    // retires, so the next instruction in MEM/WB is the one interrupted.
+    task raise_irq_after_commit;
+        input [31:0] commit_pc;
+        input        msi;
+        input        mti;
+        input        mei;
+        integer      timeout;
+        begin
+            timeout = 0;
+            @(negedge clk);
+            while (!(trace_valid && (trace_pc == commit_pc)) && (timeout < 500)) begin
+                @(negedge clk);
+                timeout = timeout + 1;
+            end
+            if (timeout >= 500) begin
+                $display("FAIL: pc %h never committed", commit_pc);
+                error_count = error_count + 1;
+            end
+            @(posedge clk);
+            #1;
+            software_irq = msi;
+            timer_irq    = mti;
+            external_irq = mei;
+        end
+    endtask
+
+    task test_bus_and_interrupts;
+        integer stores_before;
+        begin
+            $display("TEST: bus wait states and machine interrupts");
+
+            // Every data access waits two cycles
+            clear_memories;
+            data_memory[0] = 32'd100;
+            data_memory[1] = 32'd7;
+            instruction_memory[0]  = encode_i(12'd0, 5'd0, 3'b000, 5'd5, 7'b0010011);
+            instruction_memory[1]  = encode_u(20'h00001, 5'd10, 7'b0110111);
+            instruction_memory[2]  = encode_i(12'd7, 5'd0, 3'b000, 5'd2, 7'b0010011);
+            instruction_memory[3]  = encode_i(12'hb02, 5'd0, 3'b010, 5'd20, 7'b1110011); // csrr x20, minstret
+            instruction_memory[4]  = encode_i(12'd0, 5'd10, 3'b010, 5'd1, 7'b0000011);   // lw x1, 0(x10)
+            instruction_memory[5]  = encode_r(7'b0000001, 5'd2, 5'd1, 3'b100, 5'd3, 7'b0110011); // div x3, x1, x2
+            instruction_memory[6]  = encode_s(12'd8, 5'd3, 5'd10, 3'b010, 7'b0100011);   // sw x3, 8(x10)
+            instruction_memory[7]  = encode_i(12'd8, 5'd10, 3'b010, 5'd4, 7'b0000011);   // lw x4, 8(x10)
+            instruction_memory[8]  = encode_b(13'd8, 5'd3, 5'd4, 3'b000, 7'b1100011);    // beq x4, x3, +8
+            instruction_memory[9]  = encode_i(12'd1, 5'd0, 3'b000, 5'd5, 7'b0010011);    // skipped
+            instruction_memory[10] = encode_i(12'd1, 5'd0, 3'b000, 5'd6, 7'b0010011);
+            instruction_memory[11] = encode_i(12'hb02, 5'd0, 3'b010, 5'd21, 7'b1110011); // csrr x21, minstret
+            instruction_memory[12] = encode_i(12'd4, 5'd10, 3'b010, 5'd7, 7'b0000011);   // lw x7, 4(x10)
+            instruction_memory[13] = encode_r(7'b0000001, 5'd2, 5'd7, 3'b000, 5'd8, 7'b0110011); // mul x8, x7, x2
+            instruction_memory[14] = encode_i(12'd0, 5'd10, 3'b010, 5'd11, 7'b0000011);  // lw x11, 0(x10)
+            instruction_memory[15] = encode_b(13'd8, 5'd0, 5'd0, 3'b000, 7'b1100011);    // taken while lw waits
+            instruction_memory[16] = encode_i(12'd2, 5'd5, 3'b000, 5'd5, 7'b0010011);    // skipped
+            instruction_memory[17] = encode_i(12'd1, 5'd0, 3'b000, 5'd13, 7'b0010011);
+            instruction_memory[18] = 32'h00000073;
+
+            data_wait_cycles = 2;
+            apply_reset;
+            stores_before = store_count;
+            run_cycles(120);
+            data_wait_cycles = 0;
+
+            expect_register(5'd1, 32'd100, "load after wait");
+            expect_register(5'd3, 32'd14,  "DIV on waiting load");
+            expect_register(5'd4, 32'd14,  "load of waited store");
+            expect_register(5'd5, 32'd0,   "branch held across wait");
+            expect_register(5'd6, 32'd1,   "branch target");
+            expect_register(5'd7, 32'd7,   "second load");
+            expect_register(5'd8, 32'd49,  "MUL on waiting load");
+            expect_value(data_memory[2], 32'd14, "store after wait");
+            expect_value(store_count - stores_before, 32'd1, "store issued once");
+            expect_difference(5'd21, 5'd20, 32'd7, "minstret ignores wait cycles");
+            expect_register(5'd13, 32'd1,  "branch taken during wait");
+            expect_trap(32'd11, 32'd72, 32'd0, "bus wait ECALL");
+
+            // Timer interrupt in M-mode with MIE set replaces word 11
+            clear_memories;
+            write_interrupt_setup(12'h080, 1'b1);
+            write_counting_loop;
+            write_interrupt_handler;
+            apply_reset;
+            raise_irq_after_commit(32'd40, 1'b0, 1'b1, 1'b0);
+            run_cycles(120);
+
+            expect_register(5'd9,  32'd24,         "no instruction lost or repeated");
+            expect_register(5'd26, 32'h0000007b,   "timer then ECALL");
+            expect_register(5'd28, 32'd0,          "mip clear after ack");
+            expect_trap(32'h80000007, 32'd44, 32'd0, "timer interrupt mepc");
+
+            // M-mode with MIE clear: the interrupt stays pending
+            clear_memories;
+            write_interrupt_setup(12'h080, 1'b0);
+            write_counting_loop;
+            write_interrupt_handler;
+            apply_reset;
+            raise_irq_after_commit(32'd40, 1'b0, 1'b1, 1'b0);
+            run_cycles(120);
+            timer_irq = 1'b0;
+
+            expect_register(5'd9,  32'd24,       "M with MIE=0 runs through");
+            expect_register(5'd26, 32'h0000000b, "only the ECALL trapped");
+            expect_register(5'd28, 32'h00000080, "mip shows MTIP");
+            expect_trap(32'd11, 32'd128, 32'd0, "M MIE=0 ECALL");
+
+            // U-mode ignores mstatus.MIE
+            clear_memories;
+            write_interrupt_setup(12'h080, 1'b0);
+            instruction_memory[6]  = encode_i(12'd3, 5'd0, 3'b000, 5'd15, 7'b0010011);
+            instruction_memory[7]  = encode_i({7'b0000000, 5'd11}, 5'd15, 3'b001, 5'd15, 7'b0010011);
+            instruction_memory[8]  = encode_i(12'h300, 5'd15, 3'b011, 5'd0, 7'b1110011);
+            open_pmp_for_user(9, 5'd31);
+            instruction_memory[12] = encode_i(12'd256, 5'd0, 3'b000, 5'd14, 7'b0010011);
+            instruction_memory[13] = encode_i(12'h341, 5'd14, 3'b001, 5'd0, 7'b1110011);
+            instruction_memory[14] = 32'h30200073;
+            for (i = 64; i <= 75; i = i + 1)
+                instruction_memory[i] = encode_i(12'd1, 5'd9, 3'b000, 5'd9, 7'b0010011);
+            instruction_memory[76] = 32'h00000073;
+            instruction_memory[77] = 32'h0000006f;
+            write_interrupt_handler;
+            apply_reset;
+            raise_irq_after_commit(32'd264, 1'b0, 1'b1, 1'b0);
+            run_cycles(120);
+
+            expect_register(5'd9,  32'd12,       "U count across interrupt");
+            expect_register(5'd26, 32'h00000078, "timer then U ECALL");
+            expect_value({30'd0, dut.csr_file.privilege_mode}, 32'd0, "back in U-mode");
+            expect_trap(32'h80000007, 32'd268, 32'd0, "U interrupt with MIE=0");
+
+            // All three pending: external wins
+            clear_memories;
+            write_interrupt_setup(12'h888, 1'b1);
+            write_counting_loop;
+            write_interrupt_handler;
+            apply_reset;
+            raise_irq_after_commit(32'd40, 1'b1, 1'b1, 1'b1);
+            run_cycles(120);
+
+            expect_register(5'd9,  32'd24,       "count with external interrupt");
+            expect_register(5'd26, 32'h000000bb, "external then ECALL");
+            expect_trap(32'h8000000b, 32'd44, 32'd0, "external has priority");
+
+            // An exception in MEM/WB wins over a pending interrupt
+            clear_memories;
+            timer_irq = 1'b1;
+            instruction_memory[0] = encode_i(12'h080, 5'd0, 3'b000, 5'd13, 7'b0010011);
+            instruction_memory[1] = encode_i(12'h304, 5'd13, 3'b001, 5'd0, 7'b1110011);
+            instruction_memory[2] = encode_i(12'h300, 5'd8, 3'b110, 5'd0, 7'b1110011);  // csrsi mstatus, MIE
+            instruction_memory[3] = 32'h00000073;
+            apply_reset;
+            run_cycles(20);
+            timer_irq = 1'b0;
+
+            expect_trap(32'd11, 32'd12, 32'd0, "ECALL beats pending interrupt");
+            expect_value(dut.csr_file.mcause_reg, 32'd11, "no interrupt after ECALL");
+
+            // An interrupt arriving while a load waits lets the load finish
+            clear_memories;
+            data_memory[0] = 32'h00c0ffee;
+            write_interrupt_setup(12'h080, 1'b1);
+            instruction_memory[7]  = encode_u(20'h00001, 5'd10, 7'b0110111);
+            instruction_memory[8]  = encode_i(12'd0, 5'd10, 3'b010, 5'd1, 7'b0000011);   // lw x1, 0(x10)
+            for (i = 9; i <= 12; i = i + 1)
+                instruction_memory[i] = encode_i(12'd1, 5'd9, 3'b000, 5'd9, 7'b0010011);
+            instruction_memory[13] = 32'h00000073;
+            instruction_memory[14] = 32'h0000006f;
+            write_interrupt_handler;
+            data_wait_cycles = 3;
+            apply_reset;
+            @(negedge clk);
+            while (!dut.data_wait)
+                @(negedge clk);
+            @(posedge clk);
+            #1;
+            timer_irq = 1'b1;
+            run_cycles(80);
+            data_wait_cycles = 0;
+
+            expect_register(5'd1,  32'h00c0ffee, "load completes before interrupt");
+            expect_register(5'd9,  32'd4,        "count after in-flight interrupt");
+            expect_trap(32'h80000007, 32'd36, 32'd0, "interrupt after waiting load");
+        end
+    endtask
+
     task test_pmp;
         begin
             $display("TEST: PMP");
@@ -989,6 +1257,12 @@ module rv32_core_tb;
         reset = 1'b1;
         error_count = 0;
         time_value = 64'h12345678_9abcdef0;
+        software_irq = 1'b0;
+        timer_irq = 1'b0;
+        external_irq = 1'b0;
+        data_wait_cycles = 0;
+        data_wait_count = 0;
+        store_count = 0;
         clear_memories;
 
         test_alu_and_upper_immediates;
@@ -999,6 +1273,7 @@ module rv32_core_tb;
         test_m_extension;
         test_zicntr;
         test_pmp;
+        test_bus_and_interrupts;
 
         if (error_count == 0)
             $display("PASS: all RV32 pipelined tests passed");

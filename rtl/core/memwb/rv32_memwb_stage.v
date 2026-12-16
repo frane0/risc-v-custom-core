@@ -21,12 +21,16 @@ module rv32_memwb_stage (
     input  wire        memwb_csr_write_intent,
     input  wire        memwb_mret,
 
-    // Data memory
+    // Data memory. data_access_fault must depend on the address only, never
+    // on data_request; a write lands on the edge where data_ready is high.
     output wire [31:0] data_address,
+    output wire        data_request,
     output wire [31:0] data_write_data,
     output wire [3:0]  data_write_strobe,
     input  wire [31:0] data_read_data,
+    input  wire        data_ready,
     input  wire        data_access_fault,
+    output wire        data_wait,
 
     // CSR file
     output wire [11:0] csr_address,
@@ -42,11 +46,14 @@ module rv32_memwb_stage (
     output wire [4:0]  wb_write_address,
     output wire [31:0] wb_write_data,
 
-    // Precise trap and MRET, taken at the commit point
-    output reg         trap_event,
-    output reg  [31:0] trap_event_cause,
+    // Synchronous exception of the instruction in MEM/WB; the trap unit
+    // decides between it and an interrupt.
+    output reg         exception_event,
+    output reg  [31:0] exception_cause,
+    output reg  [31:0] exception_value,
+    input  wire        interrupt_take,
+    input  wire        trap_event,
     output wire [31:0] trap_event_pc,
-    output reg  [31:0] trap_event_value,
     output wire        mret_commit,
 
     output wire        trace_valid,
@@ -92,39 +99,45 @@ module rv32_memwb_stage (
     end
 
     always @(*) begin
-        trap_event       = 1'b0;
-        trap_event_cause = 32'd0;
-        trap_event_value = 32'd0;
+        exception_event = 1'b0;
+        exception_cause = 32'd0;
+        exception_value = 32'd0;
 
         if (memwb_valid) begin
             if (memwb_exc_valid) begin
-                trap_event       = 1'b1;
-                trap_event_cause = memwb_exc_cause;
-                trap_event_value = memwb_exc_tval;
+                exception_event = 1'b1;
+                exception_cause = memwb_exc_cause;
+                exception_value = memwb_exc_tval;
             end else if ((memwb_csr_enable && csr_illegal_access) ||
                          (memwb_mret && (privilege_mode != `PRIV_M))) begin
-                trap_event       = 1'b1;
-                trap_event_cause = `CAUSE_ILLEGAL_INSTR;
-                trap_event_value = memwb_instruction;
+                exception_event = 1'b1;
+                exception_cause = `CAUSE_ILLEGAL_INSTR;
+                exception_value = memwb_instruction;
             end else if (memory_access && data_access_fault) begin
-                trap_event       = 1'b1;
-                trap_event_cause = memwb_mem_read ? `CAUSE_LOAD_ACCESS
-                                                  : `CAUSE_STORE_ACCESS;
-                trap_event_value = data_address;
+                exception_event = 1'b1;
+                exception_cause = memwb_mem_read ? `CAUSE_LOAD_ACCESS
+                                                 : `CAUSE_STORE_ACCESS;
+                exception_value = data_address;
             end
         end
     end
 
     assign trap_event_pc = memwb_pc;
 
-    assign instruction_commits = memwb_valid && !trap_event;
+    // Only accesses that will complete reach the bus, so a read never pops a
+    // device FIFO for an instruction that then traps.
+    assign data_request = memwb_valid && memory_access &&
+                          !exception_event && !interrupt_take;
+    assign data_wait    = data_request && !data_ready;
+
+    assign instruction_commits = memwb_valid && !trap_event && !data_wait;
 
     assign mret_commit      = instruction_commits && memwb_mret;
     assign csr_write_enable = instruction_commits && memwb_csr_enable &&
                               memwb_csr_write_intent;
 
     assign data_write_data   = lsu_write_data;
-    assign data_write_strobe = (instruction_commits && memwb_mem_write)
+    assign data_write_strobe = (data_request && memwb_mem_write)
                              ? lsu_write_strobe : 4'b0000;
 
     assign wb_write_enable  = instruction_commits && memwb_reg_write;

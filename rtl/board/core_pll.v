@@ -1,4 +1,5 @@
-// 50 MHz board clock to 25 MHz core clock.
+// 50 MHz board clock to the 24.074 MHz core clock (50 * 13 / 27). With a
+// 16550 divisor of 13 this gives 115741 baud, 0.47 % above 115200.
 // This ALTPLL wrapper targets the Cyclone II device on the DE2 board.
 module core_pll (
     input  wire inclk0,
@@ -52,9 +53,9 @@ module core_pll (
     );
 
     defparam
-        altpll_component.clk0_divide_by = 2,
+        altpll_component.clk0_divide_by = 27,
         altpll_component.clk0_duty_cycle = 50,
-        altpll_component.clk0_multiply_by = 1,
+        altpll_component.clk0_multiply_by = 13,
         altpll_component.clk0_phase_shift = "0",
         altpll_component.compensate_clock = "CLK0",
         altpll_component.inclk0_input_frequency = 20000,

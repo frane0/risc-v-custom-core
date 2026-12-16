@@ -8,6 +8,7 @@ module rv32_hazard_unit (
     // From the MEM/WB stage
     input  wire        wb_write_enable,
     input  wire [4:0]  wb_write_address,
+    input  wire        data_wait,
 
     // Trap entry or MRET at the commit point
     input  wire        trap_redirect_valid,
@@ -31,12 +32,14 @@ module rv32_hazard_unit (
     assign forward_rs2 = wb_writes_register && (wb_write_address == rs2_address);
 
     // A multi-cycle MDU operation holds its instruction in ID/EX and sends
-    // bubbles into MEM/WB until the result is ready.
-    assign stall_if         = mdu_stall;
-    assign stall_if_idex    = mdu_stall;
-    assign stall_idex_memwb = 1'b0;
+    // bubbles into MEM/WB until the result is ready. A bus wait freezes the
+    // whole pipeline, including a taken branch sitting in ID/EX. No trap can
+    // be raised while MEM/WB waits.
+    assign stall_if         = mdu_stall || data_wait;
+    assign stall_if_idex    = mdu_stall || data_wait;
+    assign stall_idex_memwb = data_wait;
 
-    assign flush_if_idex    = trap_redirect_valid || branch_redirect_valid;
-    assign flush_idex_memwb = trap_redirect_valid || mdu_stall;
+    assign flush_if_idex    = trap_redirect_valid || (branch_redirect_valid && !data_wait);
+    assign flush_idex_memwb = trap_redirect_valid || (mdu_stall && !data_wait);
 
 endmodule

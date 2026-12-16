@@ -21,6 +21,7 @@ vlog -work work +incdir+rtl/include \
     rtl/core/rv32_pipe_if_idex.v \
     rtl/core/rv32_pipe_idex_memwb.v \
     rtl/core/rv32_hazard_unit.v \
+    rtl/core/rv32_trap_unit.v \
     rtl/core/rv32_core.v \
     tb/rv32_core_tb.v
 

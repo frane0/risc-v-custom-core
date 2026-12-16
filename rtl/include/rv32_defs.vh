@@ -43,6 +43,12 @@
 `define CAUSE_ECALL_U           32'd8
 `define CAUSE_ECALL_M           32'd11
 
+// Machine interrupts: mip/mie bit numbers, also the mcause exception code
+`define CAUSE_INTERRUPT         32'h80000000
+`define IRQ_MSI                 3
+`define IRQ_MTI                 7
+`define IRQ_MEI                 11
+
 // CSR operations, equal to funct3[1:0] of the CSR instructions
 `define CSR_OP_W   2'b01
 `define CSR_OP_S   2'b10

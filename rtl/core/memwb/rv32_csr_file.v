@@ -29,6 +29,11 @@ module rv32_csr_file #(
     input  wire        instret_increment,
     input  wire [63:0] time_value,
 
+    // Interrupt lines as they appear in mip (MSIP, MTIP, MEIP)
+    input  wire [31:0] mip_value,
+    output wire [31:0] mie,
+    output wire        mstatus_mie_out,
+
     output reg  [1:0]  privilege_mode,
     output wire [31:0] mtvec,
     output wire [31:0] mepc,
@@ -82,6 +87,8 @@ module rv32_csr_file #(
 
     assign mtvec = mtvec_reg;
     assign mepc  = mepc_reg;
+    assign mie             = mie_reg;
+    assign mstatus_mie_out = mstatus_mie;
 
     assign pmp_cfg  = pmpcfg0_reg;
     assign pmp_addr = {pmpaddr_reg[3], pmpaddr_reg[2], pmpaddr_reg[1], pmpaddr_reg[0]};
@@ -137,7 +144,7 @@ module rv32_csr_file #(
             `CSR_MEPC:      read_data = mepc_reg;
             `CSR_MCAUSE:    read_data = mcause_reg;
             `CSR_MTVAL:     read_data = mtval_reg;
-            `CSR_MIP:       read_data = 32'd0;
+            `CSR_MIP:       read_data = mip_value & MIE_MASK;
             `CSR_MCOUNTEREN:    read_data = mcounteren_value;
             `CSR_MCOUNTINHIBIT: read_data = mcountinhibit_value;
             `CSR_MCYCLE,    `CSR_CYCLE:    read_data = mcycle_reg[31:0];

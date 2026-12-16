@@ -16,6 +16,11 @@ try {
     if ($LASTEXITCODE -ne 0) {
         throw "RV32 regression failed with exit code $LASTEXITCODE"
     }
+
+    & $vsim -c -do "sim/run_soc.do"
+    if ($LASTEXITCODE -ne 0) {
+        throw "SoC regression failed with exit code $LASTEXITCODE"
+    }
 }
 finally {
     Pop-Location

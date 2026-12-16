@@ -6,6 +6,8 @@ module rv32_mdu (
     input  wire        request,
     // Drops the operation when the requesting instruction is flushed
     input  wire        abort,
+    // Keeps a finished result while the pipeline is stalled on a bus access
+    input  wire        hold,
     input  wire [2:0]  operation,   // funct3 of the M instruction
     input  wire [31:0] operand_a,
     input  wire [31:0] operand_b,
@@ -109,7 +111,8 @@ module rv32_mdu (
                 end
 
                 STATE_DONE: begin
-                    state <= STATE_IDLE;
+                    if (!hold)
+                        state <= STATE_IDLE;
                 end
             endcase
         end

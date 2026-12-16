@@ -7,18 +7,32 @@ module rv32_core #(
     input  wire        clk,
     input  wire        reset,
 
+    // Instruction port. instruction_next_address is the PC of the next cycle,
+    // so a synchronous memory can return the word without a bubble.
     output wire [31:0] instruction_address,
+    output wire [31:0] instruction_next_address,
     input  wire [31:0] instruction_read_data,
+    input  wire        instruction_ready,
     input  wire        instruction_access_fault,
 
+    // Data port. data_access_fault must depend on the address only. A write
+    // takes effect on the edge where data_request, data_write_strobe and
+    // data_ready are all high; read data is sampled when data_ready is high.
     output wire [31:0] data_address,
+    output wire        data_request,
     output wire [31:0] data_write_data,
     output wire [3:0]  data_write_strobe,
     input  wire [31:0] data_read_data,
+    input  wire        data_ready,
     input  wire        data_access_fault,
 
     // Platform real-time counter (mtime), read through time/timeh
     input  wire [63:0] time_value,
+
+    // Level-sensitive machine interrupt lines (mip.MSIP/MTIP/MEIP)
+    input  wire        software_irq,
+    input  wire        timer_irq,
+    input  wire        external_irq,
 
     output reg         trap_valid,
     output reg  [31:0] trap_cause,
@@ -93,11 +107,20 @@ module rv32_core #(
     wire        wb_write_enable;
     wire [4:0]  wb_write_address;
     wire [31:0] wb_write_data;
+    wire        data_wait;
+    wire        exception_event;
+    wire [31:0] exception_cause;
+    wire [31:0] exception_value;
+    wire [31:0] trap_event_pc;
+    wire        mret_commit;
+
+    // Trap unit outputs
+    wire        interrupt_take;
     wire        trap_event;
     wire [31:0] trap_event_cause;
-    wire [31:0] trap_event_pc;
     wire [31:0] trap_event_value;
-    wire        mret_commit;
+    reg         data_wait_q;
+    wire [31:0] mip_value;
     wire [11:0] csr_address;
     wire        csr_write_intent;
     wire        csr_write_enable;
@@ -109,6 +132,8 @@ module rv32_core #(
     wire [1:0]  privilege_mode;
     wire [31:0] mtvec;
     wire [31:0] mepc;
+    wire [31:0] mie;
+    wire        mstatus_mie;
     wire [31:0]  pmp_cfg;
     wire [127:0] pmp_addr;
     wire         pmp_csr_write;
@@ -140,7 +165,9 @@ module rv32_core #(
         .branch_redirect_valid(branch_redirect_valid),
         .branch_redirect_target(branch_redirect_target),
         .instruction_address(instruction_address),
+        .instruction_next_address(instruction_next_address),
         .instruction_read_data(instruction_read_data),
+        .instruction_ready(instruction_ready),
         .instruction_access_fault(instruction_access_fault || pmp_fetch_fault),
         .if_valid(if_valid),
         .if_instruction(if_instruction),
@@ -170,6 +197,7 @@ module rv32_core #(
         .clk(clk),
         .reset(reset),
         .mdu_abort(trap_redirect_valid),
+        .pipeline_hold(data_wait),
         .mdu_stall(mdu_stall),
         .idex_valid(idex_valid),
         .idex_instruction(idex_instruction),
@@ -266,10 +294,13 @@ module rv32_core #(
         .memwb_csr_write_intent(memwb_csr_write_intent),
         .memwb_mret(memwb_mret),
         .data_address(data_address),
+        .data_request(data_request),
         .data_write_data(data_write_data),
         .data_write_strobe(data_write_strobe),
         .data_read_data(data_read_data),
+        .data_ready(data_ready),
         .data_access_fault(data_access_fault || pmp_data_fault),
+        .data_wait(data_wait),
         .csr_address(csr_address),
         .csr_write_intent(csr_write_intent),
         .csr_read_data(csr_read_data),
@@ -280,10 +311,12 @@ module rv32_core #(
         .wb_write_enable(wb_write_enable),
         .wb_write_address(wb_write_address),
         .wb_write_data(wb_write_data),
+        .exception_event(exception_event),
+        .exception_cause(exception_cause),
+        .exception_value(exception_value),
+        .interrupt_take(interrupt_take),
         .trap_event(trap_event),
-        .trap_event_cause(trap_event_cause),
         .trap_event_pc(trap_event_pc),
-        .trap_event_value(trap_event_value),
         .mret_commit(mret_commit),
         .trace_valid(trace_valid),
         .trace_pc(trace_pc),
@@ -312,6 +345,9 @@ module rv32_core #(
         .mret(mret_commit),
         .instret_increment(trace_valid),
         .time_value(time_value),
+        .mip_value(mip_value),
+        .mie(mie),
+        .mstatus_mie_out(mstatus_mie),
         .privilege_mode(privilege_mode),
         .mtvec(mtvec),
         .mepc(mepc),
@@ -346,6 +382,35 @@ module rv32_core #(
         .fault(pmp_data_fault)
     );
 
+    assign mip_value = ({31'd0, software_irq} << `IRQ_MSI) |
+                       ({31'd0, timer_irq}    << `IRQ_MTI) |
+                       ({31'd0, external_irq} << `IRQ_MEI);
+
+    // Set while MEM/WB waits on the bus, so an interrupt cannot cancel an
+    // access the device has already seen.
+    always @(posedge clk) begin
+        if (reset)
+            data_wait_q <= 1'b0;
+        else
+            data_wait_q <= data_wait;
+    end
+
+    rv32_trap_unit trap_unit (
+        .memwb_valid(memwb_valid),
+        .access_in_flight(data_wait_q),
+        .exception_event(exception_event),
+        .exception_cause(exception_cause),
+        .exception_value(exception_value),
+        .mip(mip_value),
+        .mie(mie),
+        .mstatus_mie(mstatus_mie),
+        .privilege_mode(privilege_mode),
+        .interrupt_take(interrupt_take),
+        .trap_event(trap_event),
+        .trap_cause(trap_event_cause),
+        .trap_value(trap_event_value)
+    );
+
     // A committed PMP CSR write also redirects to pc+4, so the two younger
     // instructions are re-fetched under the new permissions.
     assign trap_redirect_valid  = trap_event || mret_commit || pmp_csr_write;
@@ -360,6 +425,7 @@ module rv32_core #(
         .mdu_stall(mdu_stall),
         .wb_write_enable(wb_write_enable),
         .wb_write_address(wb_write_address),
+        .data_wait(data_wait),
         .trap_redirect_valid(trap_redirect_valid),
         .forward_rs1(forward_rs1),
         .forward_rs2(forward_rs2),
