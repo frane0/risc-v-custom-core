@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 
 // Runs programs/soc_demo.hex on the full SoC:
-//   - UART2 prints 'R' after reset and echoes every byte it receives (RX IRQ)
+//   - UART1 prints 'R' after reset and echoes every byte it receives (RX IRQ)
 //   - every timer interrupt writes enc0's count to gpio_out[17:0] and
 //     gpio_in[7:0] to gpio_out[25:18]
 module soc_tb;
@@ -94,13 +94,13 @@ module soc_tb;
         input [7:0] value;
         integer bit_index;
         begin
-            uart2_rx = 1'b0;
+            uart1_rx = 1'b0;
             run_cycles(BIT_CYCLES);
             for (bit_index = 0; bit_index < 8; bit_index = bit_index + 1) begin
-                uart2_rx = value[bit_index];
+                uart1_rx = value[bit_index];
                 run_cycles(BIT_CYCLES);
             end
-            uart2_rx = 1'b1;
+            uart1_rx = 1'b1;
             run_cycles(BIT_CYCLES);
         end
     endtask
@@ -113,26 +113,26 @@ module soc_tb;
         begin
             value  = 8'hxx;
             waited = 0;
-            while ((uart2_tx !== 1'b0) && (waited < timeout_cycles)) begin
+            while ((uart1_tx !== 1'b0) && (waited < timeout_cycles)) begin
                 @(posedge clk);
                 waited = waited + 1;
             end
             if (waited >= timeout_cycles) begin
-                $display("FAIL: no UART2 start bit");
+                $display("FAIL: no UART1 start bit");
                 error_count = error_count + 1;
             end else begin
                 run_cycles(BIT_CYCLES / 2);
-                if (uart2_tx !== 1'b0) begin
-                    $display("FAIL: UART2 start bit glitch");
+                if (uart1_tx !== 1'b0) begin
+                    $display("FAIL: UART1 start bit glitch");
                     error_count = error_count + 1;
                 end
                 for (bit_index = 0; bit_index < 8; bit_index = bit_index + 1) begin
                     run_cycles(BIT_CYCLES);
-                    value[bit_index] = uart2_tx;
+                    value[bit_index] = uart1_tx;
                 end
                 run_cycles(BIT_CYCLES);
-                if (uart2_tx !== 1'b1) begin
-                    $display("FAIL: UART2 stop bit missing");
+                if (uart1_tx !== 1'b1) begin
+                    $display("FAIL: UART1 stop bit missing");
                     error_count = error_count + 1;
                 end
             end
@@ -179,7 +179,7 @@ module soc_tb;
             uart_send(8'h5a);
             uart_receive(received, 40 * BIT_CYCLES);
         join
-        expect_value({24'd0, received}, 32'h5a, "UART2 RX interrupt echo");
+        expect_value({24'd0, received}, 32'h5a, "UART1 RX interrupt echo");
 
         fork
             uart_send(8'hc3);
@@ -214,7 +214,7 @@ module soc_tb;
         expect_value(dut.qdec.errors0, 32'd0, "enc0 no errors");
 
         expect_value({31'd0, trap_valid}, 32'd1, "interrupts were taken");
-        expect_value(trap_cause, 32'h8000000b, "first trap is the UART2 interrupt");
+        expect_value(trap_cause, 32'h8000000b, "first trap is the UART1 interrupt");
 
         if (error_count == 0)
             $display("PASS: SoC demo program");
