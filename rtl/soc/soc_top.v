@@ -228,7 +228,7 @@ module soc_top #(
         .clk(clk),
         .reset(reset),
         .select(select_qdec),
-        .address(data_address[3:2]),
+        .address(data_address[4:2]),
         .write_data(data_write_data),
         .write_strobe(data_write_strobe),
         .read_data(qdec_read_data),
@@ -236,7 +236,9 @@ module soc_top #(
         .enc0_a(enc0_a),
         .enc0_b(enc0_b),
         .enc1_a(enc1_a),
-        .enc1_b(enc1_b)
+        .enc1_b(enc1_b),
+        .irq0(irq_sources[`SOC_IRQ_ENC0]),
+        .irq1(irq_sources[`SOC_IRQ_ENC1])
     );
 
 endmodule

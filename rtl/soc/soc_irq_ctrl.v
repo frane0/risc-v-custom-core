@@ -5,8 +5,10 @@
 //   +0x0 pending (read-only, raw source levels)
 //   +0x4 enable
 //   +0x8 software interrupt, bit 0 drives MSIP
-// A source is cleared at the device itself (for the 16550, by servicing the
-// condition reported in IIR). Reads take one wait cycle.
+// Sources: UART0/1/2 (bits 0-2), encoder 0/1 (bits 3-4). A source is
+// cleared at the device itself (for the 16550, by servicing the condition
+// reported in IIR; for the quadrature decoder, by writing irq_status).
+// Reads take one wait cycle.
 module soc_irq_ctrl (
     input  wire        clk,
     input  wire        reset,

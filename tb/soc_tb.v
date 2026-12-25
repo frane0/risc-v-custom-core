@@ -212,6 +212,10 @@ module soc_tb;
         expect_value(dut.qdec.count1, 32'd0, "enc1 count unchanged");
         expect_value(dut.qdec.errors1, 32'd1, "enc1 invalid step counted");
         expect_value(dut.qdec.errors0, 32'd0, "enc0 no errors");
+        expect_value({28'd0, dut.qdec.irq_status}, 32'h9, "encoder events stay pending");
+        expect_value({31'd0, dut.qdec.irq0}, 32'd1, "enc0 irq follows pending");
+        expect_value({31'd0, dut.qdec.irq1}, 32'd1, "enc1 irq follows pending");
+        expect_value({27'd0, dut.irq_ctrl.sources}, 32'h18, "IRQ pending shows enc0 and enc1");
 
         expect_value({31'd0, trap_valid}, 32'd1, "interrupts were taken");
         expect_value(trap_cause, 32'h8000000b, "first trap is the UART1 interrupt");

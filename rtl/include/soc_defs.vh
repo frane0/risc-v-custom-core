@@ -18,6 +18,8 @@
 `define SOC_IRQ_UART0       0
 `define SOC_IRQ_UART1       1
 `define SOC_IRQ_UART2       2
-`define SOC_IRQ_SOURCES     3
+`define SOC_IRQ_ENC0        3
+`define SOC_IRQ_ENC1        4
+`define SOC_IRQ_SOURCES     5
 
 `endif

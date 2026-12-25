@@ -43,6 +43,20 @@ vlog -work work -timescale 1ns/1ps \
     rtl/soc/soc_top.v \
     tb/soc_tb.v
 
+vlog -work work -timescale 1ns/1ps rtl/soc/soc_qdec.v tb/qdec_tb.v
+
+vsim -c work.qdec_tb
+onbreak {resume}
+run -all
+
+set qdec_errors [examine -radix decimal /qdec_tb/error_count]
+if {$qdec_errors != 0} {
+    echo "Quadrature regression failed with $qdec_errors errors"
+    quit -code 1
+}
+echo "Quadrature regression passed"
+quit -sim
+
 vsim -c work.soc_tb
 onbreak {resume}
 run -all

@@ -43,7 +43,8 @@ module soc_bus_interconnect (
     wire in_ram = (address[31:`SOC_RAM_ADDR_BITS+2] == 0);
     wire in_io  = (address[31:16] == `SOC_IO_PREFIX);
 
-    // UARTs have 8 registers at a 4-byte stride; the others have 4.
+    // UARTs and the quadrature decoder have 8 register slots at a 4-byte
+    // stride; IRQ, timer and GPIO have 4.
     wire hit_ram   = in_ram;
     wire hit_irq   = in_io && (page == `SOC_PAGE_SYSTEM) && (address[11:4] == 8'h00);
     wire hit_timer = in_io && (page == `SOC_PAGE_SYSTEM) && (address[11:4] == 8'h01);
@@ -51,7 +52,7 @@ module soc_bus_interconnect (
     wire hit_uart1 = in_io && (page == `SOC_PAGE_UART1)  && (address[11:5] == 7'h00);
     wire hit_uart2 = in_io && (page == `SOC_PAGE_UART2)  && (address[11:5] == 7'h00);
     wire hit_gpio  = in_io && (page == `SOC_PAGE_GPIO)   && (address[11:4] == 8'h00);
-    wire hit_qdec  = in_io && (page == `SOC_PAGE_QDEC)   && (address[11:4] == 8'h00);
+    wire hit_qdec  = in_io && (page == `SOC_PAGE_QDEC)   && (address[11:5] == 7'h00);
 
     assign access_fault = !(hit_ram || hit_irq || hit_timer || hit_uart0 || hit_uart1 ||
                             hit_uart2 || hit_gpio || hit_qdec);
