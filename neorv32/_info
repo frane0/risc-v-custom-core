@@ -1,0 +1,2899 @@
+m255
+K3
+13
+cModel Technology
+Z0 dC:\git\risc-v-custom-core
+Eneorv32_bootrom
+Z1 w1792739797
+Z2 DPx7 neorv32 21 neorv32_bootrom_image 0 22 c9V7]?bML;>;_=?4NIIfW3
+Z3 DPx7 neorv32 15 neorv32_package 0 22 b@MQF[UL]iY4:nSMb7V<63
+Z4 DPx4 ieee 11 numeric_std 0 22 O3PF8EB`?j9=z7KT`fn941
+Z5 DPx3 std 6 textio 0 22 5>J:;AW>W0[[dW0I6EN1Q0
+Z6 DPx4 ieee 14 std_logic_1164 0 22 5=aWaoGZSMWIcH0i^f`XF1
+Z7 dC:\git\risc-v-custom-core
+Z8 8rtl/third_party/neorv32/rtl/core/neorv32_bootrom.vhd
+Z9 Frtl/third_party/neorv32/rtl/core/neorv32_bootrom.vhd
+l0
+L21
+V]`@>ZOGd2SkEzZQbkSi^T0
+!s100 NY6YBjiiY:@8zM9gWX:[?1
+Z10 OV;C;10.1d;51
+33
+!i10b 1
+Z11 !s108 1798300534.758000
+Z12 !s90 -2008|-work|neorv32|rtl/third_party/neorv32/rtl/core/neorv32_package.vhd|rtl/third_party/neorv32/rtl/core/neorv32_sys.vhd|rtl/third_party/neorv32/rtl/core/neorv32_prim.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_decompressor.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_frontend.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_control.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_hwtrig.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_counters.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_shifter.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_muldiv.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_cond.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_crypto.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_lsu.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_pmp.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_trace.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cache.vhd|rtl/third_party/neorv32/rtl/core/neorv32_bus.vhd|rtl/third_party/neorv32/rtl/core/neorv32_core_complex.vhd|rtl/third_party/neorv32/rtl/core/neorv32_dma.vhd|rtl/third_party/neorv32/rtl/core/neorv32_smc.vhd|rtl/third_party/neorv32/rtl/core/neorv32_xbus.vhd|rtl/third_party/neorv32/rtl/core/neorv32_sdi.vhd|rtl/third_party/neorv32/rtl/core/neorv32_gpio.vhd|rtl/third_party/neorv32/rtl/core/neorv32_wdt.vhd|rtl/third_party/neorv32/rtl/core/neorv32_clint.vhd|rtl/third_party/neorv32/rtl/core/neorv32_uart.vhd|rtl/third_party/neorv32/rtl/core/neorv32_spi.vhd|rtl/third_party/neorv32/rtl/core/neorv32_twi.vhd|rtl/third_party/neorv32/rtl/core/neorv32_twd.vhd|rtl/third_party/neorv32/rtl/core/neorv32_pwm.vhd|rtl/third_party/neorv32/rtl/core/neorv32_trng.vhd|rtl/third_party/neorv32/rtl/core/neorv32_neoled.vhd|rtl/third_party/neorv32/rtl/core/neorv32_gptmr.vhd|rtl/third_party/neorv32/rtl/core/neorv32_onewire.vhd|rtl/third_party/neorv32/rtl/core/neorv32_slink.vhd|rtl/third_party/neorv32/rtl/core/neorv32_tracebuf.vhd|rtl/third_party/neorv32/rtl/core/neorv32_sysinfo.vhd|rtl/third_party/neorv32/rtl/core/neorv32_debug_dtm.vhd|rtl/third_party/neorv32/rtl/core/neorv32_debug_auth.vhd|rtl/third_party/neorv32/rtl/core/neorv32_debug_dm.vhd|rtl/third_party/neorv32/rtl/core/neorv32_top.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_cfu.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_regfile.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cache_ram.vhd|rtl/third_party/neorv32/rtl/core/neorv32_imem_image.vhd|rtl/third_party/neorv32/rtl/core/neorv32_imem.vhd|rtl/third_party/neorv32/rtl/core/neorv32_dmem.vhd|rtl/third_party/neorv32/rtl/core/neorv32_bootrom_image.vhd|rtl/third_party/neorv32/rtl/core/neorv32_bootrom.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cfs.vhd|
+Z13 !s107 rtl/third_party/neorv32/rtl/core/neorv32_cfs.vhd|rtl/third_party/neorv32/rtl/core/neorv32_bootrom.vhd|rtl/third_party/neorv32/rtl/core/neorv32_bootrom_image.vhd|rtl/third_party/neorv32/rtl/core/neorv32_dmem.vhd|rtl/third_party/neorv32/rtl/core/neorv32_imem.vhd|rtl/third_party/neorv32/rtl/core/neorv32_imem_image.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cache_ram.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_regfile.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_cfu.vhd|rtl/third_party/neorv32/rtl/core/neorv32_top.vhd|rtl/third_party/neorv32/rtl/core/neorv32_debug_dm.vhd|rtl/third_party/neorv32/rtl/core/neorv32_debug_auth.vhd|rtl/third_party/neorv32/rtl/core/neorv32_debug_dtm.vhd|rtl/third_party/neorv32/rtl/core/neorv32_sysinfo.vhd|rtl/third_party/neorv32/rtl/core/neorv32_tracebuf.vhd|rtl/third_party/neorv32/rtl/core/neorv32_slink.vhd|rtl/third_party/neorv32/rtl/core/neorv32_onewire.vhd|rtl/third_party/neorv32/rtl/core/neorv32_gptmr.vhd|rtl/third_party/neorv32/rtl/core/neorv32_neoled.vhd|rtl/third_party/neorv32/rtl/core/neorv32_trng.vhd|rtl/third_party/neorv32/rtl/core/neorv32_pwm.vhd|rtl/third_party/neorv32/rtl/core/neorv32_twd.vhd|rtl/third_party/neorv32/rtl/core/neorv32_twi.vhd|rtl/third_party/neorv32/rtl/core/neorv32_spi.vhd|rtl/third_party/neorv32/rtl/core/neorv32_uart.vhd|rtl/third_party/neorv32/rtl/core/neorv32_clint.vhd|rtl/third_party/neorv32/rtl/core/neorv32_wdt.vhd|rtl/third_party/neorv32/rtl/core/neorv32_gpio.vhd|rtl/third_party/neorv32/rtl/core/neorv32_sdi.vhd|rtl/third_party/neorv32/rtl/core/neorv32_xbus.vhd|rtl/third_party/neorv32/rtl/core/neorv32_smc.vhd|rtl/third_party/neorv32/rtl/core/neorv32_dma.vhd|rtl/third_party/neorv32/rtl/core/neorv32_core_complex.vhd|rtl/third_party/neorv32/rtl/core/neorv32_bus.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cache.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_trace.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_pmp.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_lsu.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_crypto.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_cond.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_muldiv.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_shifter.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_counters.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_hwtrig.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_control.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_frontend.vhd|rtl/third_party/neorv32/rtl/core/neorv32_cpu_decompressor.vhd|rtl/third_party/neorv32/rtl/core/neorv32_prim.vhd|rtl/third_party/neorv32/rtl/core/neorv32_sys.vhd|rtl/third_party/neorv32/rtl/core/neorv32_package.vhd|
+Z14 o-2008 -work neorv32 -O0
+Z15 tExplicit 1
+Aneorv32_bootrom_rtl
+R2
+R3
+R4
+R5
+R6
+DEx4 work 15 neorv32_bootrom 0 22 ]`@>ZOGd2SkEzZQbkSi^T0
+l44
+L37
+V9JmW0VMCEjLI@:L=zY28g1
+!s100 If0N@8elRP71G@c;Kn:fU1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Pneorv32_bootrom_image
+R5
+R6
+R1
+R7
+8rtl/third_party/neorv32/rtl/core/neorv32_bootrom_image.vhd
+Frtl/third_party/neorv32/rtl/core/neorv32_bootrom_image.vhd
+l0
+L4
+Vc9V7]?bML;>;_=?4NIIfW3
+!s100 biG0hXhNoL<W=ed:V]BiB0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_bus_amo_rmw
+R1
+R3
+R4
+R5
+R6
+R7
+Z16 8rtl/third_party/neorv32/rtl/core/neorv32_bus.vhd
+Z17 Frtl/third_party/neorv32/rtl/core/neorv32_bus.vhd
+l0
+L744
+V>IoAenf:IAK<0G92@7gDk0
+!s100 2GL:zAICSM3A__o3]o4I<1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_bus_amo_rmw_rtl
+R3
+R4
+R5
+R6
+DEx4 work 19 neorv32_bus_amo_rmw 0 22 >IoAenf:IAK<0G92@7gDk0
+l775
+L758
+V45C2V>V@CY09`_@`K6NgI2
+!s100 JSPU[3BT?_?Jbd=afEJgf2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_bus_amo_rvs
+R1
+R4
+R3
+R5
+R6
+R7
+R16
+R17
+l0
+L911
+VSna>7`hjMPn;Xfb56_fdY2
+!s100 7HZO24fX2QNM2Ja`b3<980
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_bus_amo_rvs_rtl
+R4
+R3
+R5
+R6
+DEx4 work 19 neorv32_bus_amo_rvs 0 22 Sna>7`hjMPn;Xfb56_fdY2
+l936
+L925
+V6K7S<mT]EPzUg@nCec<hg0
+!s100 3[AOO[FmNc2:aWQk^9]@U0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_bus_gateway
+R1
+R3
+R4
+R5
+R6
+R7
+R16
+R17
+l0
+L244
+V5zf8i5j><750?iOk^2^n=0
+!s100 ;cE40;AOA:mF`LNVNh@jA2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_bus_gateway_rtl
+R3
+R4
+R5
+R6
+DEx4 work 19 neorv32_bus_gateway 0 22 5zf8i5j><750?iOk^2^n=0
+l367
+L292
+V6QOh=R:P731aAYI9XQ17H1
+!s100 kSKzAnAFiA3k1e5E0=cK33
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_bus_io_switch
+R1
+R4
+R3
+R5
+R6
+R7
+R16
+R17
+l0
+L505
+V`=LZz:cOl59?7c0YOf1o=0
+!s100 U^4QYJ8Za]AFn_NGZd5A:3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_bus_io_switch_rtl
+Z18 DEx7 neorv32 15 neorv32_bus_reg 0 22 Dc@C;VUOF=H`RM<gi^08:3
+R4
+R3
+R5
+R6
+DEx4 work 21 neorv32_bus_io_switch 0 22 `=LZz:cOl59?7c0YOf1o=0
+l630
+L585
+VE9[JRk]mc?YSh]iLbKHjF2
+!s100 fgl=ZYO^B[]EP2J8RGTHF1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_bus_reg
+R1
+R4
+R3
+R5
+R6
+R7
+R16
+R17
+l0
+L172
+VDc@C;VUOF=H`RM<gi^08:3
+!s100 N4>HBB>fEGd^[5hU10b8H2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_bus_reg_rtl
+R4
+R3
+R5
+R6
+DEx4 work 15 neorv32_bus_reg 0 22 Dc@C;VUOF=H`RM<gi^08:3
+l187
+L185
+VWW4n?93DKIU`JacNiHegX3
+!s100 dZNNZCA;ZZi3HkP=[nO4O2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_bus_switch
+R1
+R4
+R3
+R5
+R6
+R7
+R16
+R17
+l0
+L17
+VQKenl0F<n9Y`NzoQ4aJ_f1
+!s100 97U1]aK?jX7[9:BDG_6]T3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_bus_switch_rtl
+R4
+R3
+R5
+R6
+DEx4 work 18 neorv32_bus_switch 0 22 QKenl0F<n9Y`NzoQ4aJ_f1
+l42
+L35
+Vh^hhdQHQ8PX6R19gVTZVC0
+!s100 hcER]:@g<S2O2Y2I<59m23
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cache
+R1
+R3
+R4
+R5
+R6
+R7
+Z19 8rtl/third_party/neorv32/rtl/core/neorv32_cache.vhd
+Z20 Frtl/third_party/neorv32/rtl/core/neorv32_cache.vhd
+l0
+L28
+VMVhS?O11Umkbd>nVI07420
+!s100 _PmgNCC?c7>7>EO__:D4I3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cache_rtl
+R3
+R4
+R5
+R6
+DEx4 work 13 neorv32_cache 0 22 MVhS?O11Umkbd>nVI07420
+l105
+L47
+V1mUnoHkGX9NOEoCB:8AQ;1
+!s100 A@Fn@zekzQ]BRI^>E:F8Z0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cache_ram
+R1
+R4
+R3
+R5
+R6
+R7
+Z21 8rtl/third_party/neorv32/rtl/core/neorv32_cache_ram.vhd
+Z22 Frtl/third_party/neorv32/rtl/core/neorv32_cache_ram.vhd
+l0
+L20
+VmLYRM^L43?<mjdC8eVcck2
+!s100 :[cTf2YihAS`;F4@`3zLF2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cache_ram_rtl
+Z23 DEx7 neorv32 18 neorv32_prim_spram 0 22 UV@@:7[023dA<Z3dkR=lg1
+R4
+R3
+R5
+R6
+DEx4 work 17 neorv32_cache_ram 0 22 mLYRM^L43?<mjdC8eVcck2
+l44
+L40
+Vah:7=i56FV7P__zig:ME>0
+!s100 ]3_HJJkPYTH8URXUISn]30
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cfs
+R1
+R3
+R4
+R5
+R6
+R7
+Z24 8rtl/third_party/neorv32/rtl/core/neorv32_cfs.vhd
+Z25 Frtl/third_party/neorv32/rtl/core/neorv32_cfs.vhd
+l0
+L20
+VIBYSP?bfJa1`0PSd_QV:60
+!s100 :5<ELelIT]@8fNE=Shd:I1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cfs_rtl
+R3
+R4
+R5
+R6
+DEx4 work 11 neorv32_cfs 0 22 IBYSP?bfJa1`0PSd_QV:60
+l49
+L42
+VHGN^fZWQOQlKRESTW9L>E1
+!s100 alQfP9J?k`ZQhfWXU>0Bj0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_clint
+R1
+R3
+R4
+R5
+R6
+R7
+Z26 8rtl/third_party/neorv32/rtl/core/neorv32_clint.vhd
+Z27 Frtl/third_party/neorv32/rtl/core/neorv32_clint.vhd
+l0
+L21
+VFE:AeTF5Nb@0L7>zS=::l2
+!s100 MP;F?egN?;U_9j1OO;m3i0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_clint_rtl
+Z28 DEx7 neorv32 16 neorv32_prim_cnt 0 22 4OS]Kg_K6]QKABSmWCVaa0
+R3
+R4
+R5
+R6
+DEx4 work 13 neorv32_clint 0 22 FE:AeTF5Nb@0L7>zS=::l2
+l74
+L36
+VdlzkGXQ<b1ERVKGX4Q5;Z1
+!s100 DIUh7Y=iA0<[;:?Yi9=Pm3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_clint_mtimecmp
+R1
+R4
+R5
+R6
+R7
+R26
+R27
+l0
+L199
+VC@U4n9jgiG<SYml`]8Yg@2
+!s100 58FFP[7NId0_]N3KgdcBg0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_clint_mtimecmp_rtl
+R4
+R5
+R6
+DEx4 work 22 neorv32_clint_mtimecmp 0 22 C@U4n9jgiG<SYml`]8Yg@2
+l218
+L213
+V5b<WdMjDAQgf811gOa_bm3
+!s100 :<g?OVgYzdPS^k9;MG`K30
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_core_complex
+Z29 w1796372677
+R4
+R3
+R5
+R6
+R7
+Z30 8rtl/third_party/neorv32/rtl/core/neorv32_core_complex.vhd
+Z31 Frtl/third_party/neorv32/rtl/core/neorv32_core_complex.vhd
+l0
+L17
+VKDVU^l@NF_onToYcn^EDA0
+!s100 >?o@P_;6UTG[6LJ@c^8<d2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_core_complex_rtl
+R18
+Z32 DEx7 neorv32 18 neorv32_bus_switch 0 22 QKenl0F<n9Y`NzoQ4aJ_f1
+DEx7 neorv32 13 neorv32_cache 0 22 MVhS?O11Umkbd>nVI07420
+DEx7 neorv32 11 neorv32_cpu 0 22 Ul;AMMQKgeW:OjDWW3gb>3
+R4
+R3
+R5
+R6
+DEx4 work 20 neorv32_core_complex 0 22 KDVU^l@NF_onToYcn^EDA0
+l113
+L107
+VCFf6f<YR1XY]aVm9Ydi4>3
+!s100 O5T6;_lDPUGDU9jS[9cPK2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu
+R1
+R4
+R3
+R5
+R6
+R7
+Z33 8rtl/third_party/neorv32/rtl/core/neorv32_cpu.vhd
+Z34 Frtl/third_party/neorv32/rtl/core/neorv32_cpu.vhd
+l0
+L21
+VUl;AMMQKgeW:OjDWW3gb>3
+!s100 KQ0C`]`j1iie?6L7ED_P11
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_rtl
+DEx7 neorv32 24 neorv32_cpu_trace_simlog 0 22 U`IP5;_fCE:LoAbR`J0<I2
+DEx7 neorv32 17 neorv32_cpu_trace 0 22 4:jzBZBl1cnC8jn>Km=JS1
+DEx7 neorv32 15 neorv32_cpu_pmp 0 22 ZTQT[c6i=jAD<XGX<n4jn2
+DEx7 neorv32 15 neorv32_cpu_lsu 0 22 zO4CHj1YeT`5mW6b^;G>B3
+DEx7 neorv32 15 neorv32_cpu_alu 0 22 _BQ:nIm5jQmhWU:iEDnW31
+DEx7 neorv32 20 neorv32_cpu_counters 0 22 6DAHemABUlFCj2LFX`IND0
+DEx7 neorv32 18 neorv32_cpu_hwtrig 0 22 >ZLSbKOlPe?3G7fL[QBn;1
+DEx7 neorv32 19 neorv32_cpu_control 0 22 [2=VOP0YU@[Cjo[o@<IzV0
+DEx7 neorv32 20 neorv32_cpu_frontend 0 22 0gd7oedJ]@A=bgcALHeGW3
+R4
+R3
+R5
+R6
+DEx4 work 11 neorv32_cpu 0 22 Ul;AMMQKgeW:OjDWW3gb>3
+l151
+L106
+V[RR=T0S<;__eLHL[CMTg:2
+!s100 0noYN_MCJi9kHjGl5B:EN1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_alu
+R1
+R3
+R4
+R5
+R6
+R7
+Z35 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu.vhd
+Z36 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_alu.vhd
+l0
+L18
+V_BQ:nIm5jQmhWU:iEDnW31
+!s100 YgYZ:2eCCbOH?Oee9OT=>1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_alu_rtl
+DEx7 neorv32 22 neorv32_cpu_alu_crypto 0 22 =H3@V`AoBLkP:ZVl91Qe>1
+DEx7 neorv32 20 neorv32_cpu_alu_cond 0 22 e8LQJSei6hKhQ`2VH=<bn0
+DEx7 neorv32 19 neorv32_cpu_alu_fpu 0 22 =TafT=h>=VTM>Bb0Jj5U31
+DEx7 neorv32 24 neorv32_cpu_alu_bitmanip 0 22 OGnAUj_g5`[X4aiGKbPD=1
+DEx7 neorv32 22 neorv32_cpu_alu_muldiv 0 22 BKEQ`Aoa0c5JZY@jn127=0
+DEx7 neorv32 23 neorv32_cpu_alu_shifter 0 22 zie2:H5_Vjk>LdlROZ5Kd0
+R3
+R4
+R5
+R6
+DEx4 work 15 neorv32_cpu_alu 0 22 _BQ:nIm5jQmhWU:iEDnW31
+l92
+L62
+V17AP8kZG2LV>Rd`F2eJb=1
+!s100 [;V[Am^m]^CUCdMAT5[Y82
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_alu_bitmanip
+R1
+R3
+R4
+R5
+R6
+R7
+Z37 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd
+Z38 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd
+l0
+L28
+VOGnAUj_g5`[X4aiGKbPD=1
+!s100 CjFfkm<3]VB9z5:KR::6l2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_alu_bitmanip_rtl
+R3
+R4
+R5
+R6
+DEx4 work 24 neorv32_cpu_alu_bitmanip 0 22 OGnAUj_g5`[X4aiGKbPD=1
+l186
+L55
+VfIijKYFB?R@MAWF;ejEND2
+!s100 ;SAJGjI7i>WGcizEdoCTY1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_alu_cfu
+R1
+R3
+R4
+R5
+R6
+R7
+Z39 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_cfu.vhd
+Z40 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_cfu.vhd
+l0
+L21
+V_F[QTjcL@]Df^TI=QoOfM1
+!s100 79h<F_Gi9MH_a35_2mo1>2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_alu_cfu_rtl
+R3
+R4
+R5
+R6
+DEx4 work 19 neorv32_cpu_alu_cfu 0 22 _F[QTjcL@]Df^TI=QoOfM1
+l93
+L37
+VBfji`d[zBZRI17CROQo[N0
+!s100 87af:97OSZDhSWZP5kQg32
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_alu_cond
+R1
+R4
+R3
+R5
+R6
+R7
+Z41 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_cond.vhd
+Z42 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_cond.vhd
+l0
+L17
+Ve8LQJSei6hKhQ`2VH=<bn0
+!s100 0bRlR]YVBYG2k4Fnld4bL3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_alu_cond_rtl
+R4
+R3
+R5
+R6
+DEx4 work 20 neorv32_cpu_alu_cond 0 22 e8LQJSei6hKhQ`2VH=<bn0
+l35
+L31
+Va8kQbfmiJXPX91N<hGVYA2
+!s100 G2KYnSzYV`7oVmRa7RV[g3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_alu_crypto
+R1
+R3
+R4
+R5
+R6
+R7
+Z43 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_crypto.vhd
+Z44 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_crypto.vhd
+l0
+L25
+V=H3@V`AoBLkP:ZVl91Qe>1
+!s100 RY:<R;4hf3iPOMkbcZGNB3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_alu_crypto_rtl
+R3
+R4
+R5
+R6
+DEx4 work 22 neorv32_cpu_alu_crypto 0 22 =H3@V`AoBLkP:ZVl91Qe>1
+l213
+L47
+V1S7]V1W6E_i3]:N?[@==d2
+!s100 d;;AMWHJPiLO3jXza5lBz2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_alu_fpu
+R1
+R3
+R4
+R5
+R6
+R7
+Z45 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd
+Z46 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd
+l0
+L33
+V=TafT=h>=VTM>Bb0Jj5U31
+!s100 WRh1YNlm;9nzeF?TD<Peh3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_alu_fpu_rtl
+Z47 DEx7 neorv32 16 neorv32_prim_mul 0 22 9:BN_z>bOXkOMd>SPlD5l0
+R3
+R4
+R5
+R6
+DEx4 work 19 neorv32_cpu_alu_fpu 0 22 =TafT=h>=VTM>Bb0Jj5U31
+l256
+L59
+V9<6gJ8W5PV=@U2W8Abk7m2
+!s100 z7[7ddKX:K@U93dUdjYYJ2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_alu_fpu_f2i
+R1
+R3
+R4
+R5
+R6
+R7
+R45
+R46
+l0
+L1953
+VcYYd=LdE0Kg5[^Me_>36z1
+!s100 fm`^9YfHO>jPAS1Q@lI3G1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_alu_fpu_f2i_rtl
+R3
+R4
+R5
+R6
+DEx4 work 23 neorv32_cpu_alu_fpu_f2i 0 22 cYYd=LdE0Kg5[^Me_>36z1
+l2014
+L1977
+V>zBa4dz8?]<bC3YWBo[U12
+!s100 ICW28g?UBKW:86glJi3k53
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_alu_fpu_normalizer
+R1
+R3
+R4
+R5
+R6
+R7
+R45
+R46
+l0
+L1519
+VC_TU401URHIoES?hnkZQR1
+!s100 IKMVQN:2kJJVfeEo;6H<F3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_alu_fpu_normalizer_rtl
+R3
+R4
+R5
+R6
+DEx4 work 30 neorv32_cpu_alu_fpu_normalizer 0 22 C_TU401URHIoES?hnkZQR1
+l1586
+L1545
+VJA]A]i3eWJ4MoTHETnfMM1
+!s100 RZ5>>f3J<kC<O<fGlo5:n3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_alu_muldiv
+R1
+R3
+R4
+R5
+R6
+R7
+Z48 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_muldiv.vhd
+Z49 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_muldiv.vhd
+l0
+L23
+VBKEQ`Aoa0c5JZY@jn127=0
+!s100 UfZd]Ln?Nc`2l<M8WK`TH2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_alu_muldiv_rtl
+R47
+R3
+R4
+R5
+R6
+DEx4 work 22 neorv32_cpu_alu_muldiv 0 22 BKEQ`Aoa0c5JZY@jn127=0
+l98
+L43
+VzKLYEBS1laIMfkn@=D`Sc1
+!s100 ALe3>M:_6z4@f3nQ9ob8D1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_alu_shifter
+R1
+R3
+R4
+R5
+R6
+R7
+Z50 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_shifter.vhd
+Z51 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_alu_shifter.vhd
+l0
+L21
+Vzie2:H5_Vjk>LdlROZ5Kd0
+!s100 JIe3^9F>oOjlddmm`WY__1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_alu_shifter_rtl
+R3
+R4
+R5
+R6
+DEx4 work 23 neorv32_cpu_alu_shifter 0 22 zie2:H5_Vjk>LdlROZ5Kd0
+l53
+L39
+VL4eKGL`GH]]2I@AKl7=IS3
+!s100 6LXeI=<=he_ioA>S;=F8=0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_control
+R1
+R3
+R4
+R5
+R6
+R7
+Z52 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_control.vhd
+Z53 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_control.vhd
+l0
+L18
+V[2=VOP0YU@[Cjo[o@<IzV0
+!s100 f@c[OE885_>m37UaFAYR23
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_control_rtl
+R3
+R4
+R5
+R6
+DEx4 work 19 neorv32_cpu_control 0 22 [2=VOP0YU@[Cjo[o@<IzV0
+l172
+L93
+Vg81SLAKT]HhV7bnGTSW:23
+!s100 F46;QY7hb6g1?UljMROVm1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_counters
+R1
+R3
+R4
+R5
+R6
+R7
+Z54 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_counters.vhd
+Z55 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_counters.vhd
+l0
+L23
+V6DAHemABUlFCj2LFX`IND0
+!s100 IUPiQ?nA:c?OE4@OTJ4mI1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_counters_rtl
+R28
+R3
+R4
+R5
+R6
+DEx4 work 20 neorv32_cpu_counters 0 22 6DAHemABUlFCj2LFX`IND0
+l65
+L44
+VhK:Y_3NeTG`@Di]AlZT1b2
+!s100 aiaIz>3>Sfh?gSKc[`YVM3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_decompressor
+R1
+R4
+R3
+R5
+R6
+R7
+Z56 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_decompressor.vhd
+Z57 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_decompressor.vhd
+l0
+L22
+V6R8;G6CJcA9nEQ;^?8S5O3
+!s100 QRUMmUQIA;d0RhY6kz;Gf3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_decompressor_rtl
+R4
+R3
+R5
+R6
+DEx4 work 24 neorv32_cpu_decompressor 0 22 6R8;G6CJcA9nEQ;^?8S5O3
+l57
+L33
+V2XBzOe1?PlNW7GCW4c_`D2
+!s100 Ec631RDYb01G;T4T:OF892
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_frontend
+R1
+R3
+R4
+R5
+R6
+R7
+Z58 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_frontend.vhd
+Z59 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_frontend.vhd
+l0
+L22
+V0gd7oedJ]@A=bgcALHeGW3
+!s100 WCj[_ie9kdLzemoHfWg>V0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_frontend_rtl
+DEx7 neorv32 24 neorv32_cpu_decompressor 0 22 6R8;G6CJcA9nEQ;^?8S5O3
+Z60 DEx7 neorv32 17 neorv32_prim_fifo 0 22 EekWYWdbO4Hg]12P?KneJ3
+R3
+R4
+R5
+R6
+DEx4 work 20 neorv32_cpu_frontend 0 22 0gd7oedJ]@A=bgcALHeGW3
+l75
+L46
+V1XI;icE9Cm?;oY<eG7I^F3
+!s100 ?en?<^?RcMnh6aCU:@G1S2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_hwtrig
+R1
+R3
+R4
+R5
+R6
+R7
+Z61 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_hwtrig.vhd
+Z62 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_hwtrig.vhd
+l0
+L21
+V>ZLSbKOlPe?3G7fL[QBn;1
+!s100 E8UXfCnhYnD4@:=cGRLX30
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_hwtrig_rtl
+R3
+R4
+R5
+R6
+DEx4 work 18 neorv32_cpu_hwtrig 0 22 >ZLSbKOlPe?3G7fL[QBn;1
+l61
+L39
+VPhPDN<C@;<4i<AB122[<a1
+!s100 k^ddGSVT0IO[>Loj^cmkY1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_lsu
+R1
+R3
+R4
+R5
+R6
+R7
+Z63 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_lsu.vhd
+Z64 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_lsu.vhd
+l0
+L18
+VzO4CHj1YeT`5mW6b^;G>B3
+!s100 ?]6UC8dab_HcZ;ae5`nR^0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_lsu_rtl
+R3
+R4
+R5
+R6
+DEx4 work 15 neorv32_cpu_lsu 0 22 zO4CHj1YeT`5mW6b^;G>B3
+l47
+L42
+Vn0>aP>DI>=EQTl78Y>_T`1
+!s100 3]1X:W4DVNi22=6^;dHN43
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_pmp
+R1
+R3
+R4
+R5
+R6
+R7
+Z65 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_pmp.vhd
+Z66 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_pmp.vhd
+l0
+L22
+VZTQT[c6i=jAD<XGX<n4jn2
+!s100 :iMJ?N]HCUG8?[aBCe3X_3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_pmp_rtl
+R3
+R4
+R5
+R6
+DEx4 work 15 neorv32_cpu_pmp 0 22 ZTQT[c6i=jAD<XGX<n4jn2
+l102
+L46
+V2M`Akak_e]TRjXSnTcJiD3
+!s100 hEj454@eWizcoF<m=bVmY2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_regfile
+R1
+R3
+R4
+R5
+R6
+R7
+Z67 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_regfile.vhd
+Z68 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_regfile.vhd
+l0
+L27
+V9=;T:gOfd[I_jdfFH[zM=3
+!s100 M3BYUcV3^P7bN7>^:OgR=2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_regfile_rtl
+R3
+R4
+R5
+R6
+DEx4 work 19 neorv32_cpu_regfile 0 22 9=;T:gOfd[I_jdfFH[zM=3
+l62
+L50
+V=4AY2^Ld`]cXo39@hzj_l2
+!s100 >Xh@_nBP`nCQB69jPE<_d0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_trace
+R1
+R3
+R4
+R5
+R6
+R7
+Z69 8rtl/third_party/neorv32/rtl/core/neorv32_cpu_trace.vhd
+Z70 Frtl/third_party/neorv32/rtl/core/neorv32_cpu_trace.vhd
+l0
+L18
+V4:jzBZBl1cnC8jn>Km=JS1
+!s100 O^TIlH>U=1dMm17F9B[V`0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_trace_rtl
+R3
+R4
+R5
+R6
+DEx4 work 17 neorv32_cpu_trace 0 22 4:jzBZBl1cnC8jn>Km=JS1
+l52
+L36
+Vl?Ml1EIO2;]k=G9U5fAmf3
+!s100 `_GV^Gb:CF_;HGhMf7HWf0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_cpu_trace_simlog
+R1
+R3
+R4
+R5
+R6
+R7
+R69
+R70
+l0
+L191
+VU`IP5;_fCE:LoAbR`J0<I2
+!s100 ^]J_Tl;oHYnoHFT>AQhcP3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_cpu_trace_simlog_rtl
+R3
+R4
+R5
+R6
+DEx4 work 24 neorv32_cpu_trace_simlog 0 22 U`IP5;_fCE:LoAbR`J0<I2
+l780
+L202
+VSMmm_b:Y3mOULldUhNfJF3
+!s100 3o`e^CfPLa<l:cLYKDd4U2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_debug_auth
+R1
+R5
+R6
+R7
+Z71 8rtl/third_party/neorv32/rtl/core/neorv32_debug_auth.vhd
+Z72 Frtl/third_party/neorv32/rtl/core/neorv32_debug_auth.vhd
+l0
+L19
+Vc0OP`RjNDoP@OV3ZF=9U23
+!s100 d>NT19]5VLbMmL<?XoJUc3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_debug_auth_rtl
+R5
+R6
+DEx4 work 18 neorv32_debug_auth 0 22 c0OP`RjNDoP@OV3ZF=9U23
+l40
+L36
+VT>XYOkgRHl<M?]KN<9E@13
+!s100 =U?=S85>d;Ba0EOS6eoUG2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_debug_dm
+R1
+R3
+R4
+R5
+R6
+R7
+Z73 8rtl/third_party/neorv32/rtl/core/neorv32_debug_dm.vhd
+Z74 Frtl/third_party/neorv32/rtl/core/neorv32_debug_dm.vhd
+l0
+L21
+V]HX_clPXCMf;`:z0c]QaR0
+!s100 A3[eg[YzP3`]h7b4GZaT32
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_debug_dm_rtl
+DEx7 neorv32 18 neorv32_debug_auth 0 22 c0OP`RjNDoP@OV3ZF=9U23
+R3
+R4
+R5
+R6
+DEx4 work 16 neorv32_debug_dm 0 22 ]HX_clPXCMf;`:z0c]QaR0
+l168
+L42
+Vb`EizaMaXG>N1GGBh8o^h3
+!s100 8R8Bf;ki>Xcm@MVO]Id;M0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_debug_dtm
+R1
+R4
+R3
+R5
+R6
+R7
+Z75 8rtl/third_party/neorv32/rtl/core/neorv32_debug_dtm.vhd
+Z76 Frtl/third_party/neorv32/rtl/core/neorv32_debug_dtm.vhd
+l0
+L19
+VOb@8Hb_V:5ZU6UMM?VTzf2
+!s100 =AGL=EHXg[E[2Q4:ZCi4N2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_debug_dtm_rtl
+R4
+R3
+R5
+R6
+DEx4 work 17 neorv32_debug_dtm 0 22 Ob@8Hb_V:5ZU6UMM?VTzf2
+l68
+L40
+V68Og3bHg46]Wc]ejmF4]L0
+!s100 [OLPoXL0gdo5F]ZYZ^8R40
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_dma
+R1
+R3
+R4
+R5
+R6
+R7
+Z77 8rtl/third_party/neorv32/rtl/core/neorv32_dma.vhd
+Z78 Frtl/third_party/neorv32/rtl/core/neorv32_dma.vhd
+l0
+L18
+V`YgZ0fkgdJJh=3oL7Td4m0
+!s100 I>6ELDoPfiUS`hfTf<8=F1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_dma_rtl
+R60
+R3
+R4
+R5
+R6
+DEx4 work 11 neorv32_dma 0 22 `YgZ0fkgdJJh=3oL7Td4m0
+l116
+L33
+Vl^JY8D0SGL?GP^HX2^VJZ2
+!s100 5UV6<0hAKROP[_KTafGn;1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_dmem
+R1
+R4
+R3
+R5
+R6
+R7
+Z79 8rtl/third_party/neorv32/rtl/core/neorv32_dmem.vhd
+Z80 Frtl/third_party/neorv32/rtl/core/neorv32_dmem.vhd
+l0
+L19
+VAFm<SPd8JF`>I>[PZoZA81
+!s100 U4hBhG=hO=AP?LcA<59[[3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_dmem_rtl
+R23
+R4
+R3
+R5
+R6
+DEx4 work 12 neorv32_dmem 0 22 AFm<SPd8JF`>I>[PZoZA81
+l49
+L40
+V?AiKbcQ<H4XQbUgWZ>;EK3
+!s100 EjnD18^`HYWcL>]O?`i8d3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_gpio
+Z81 w1792739798
+R4
+R3
+R5
+R6
+R7
+Z82 8rtl/third_party/neorv32/rtl/core/neorv32_gpio.vhd
+Z83 Frtl/third_party/neorv32/rtl/core/neorv32_gpio.vhd
+l0
+L17
+VUzdHFQo@`HeH1X?DbTM=e2
+!s100 k[Bk3dHR2<YTK:4`CnccT2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_gpio_rtl
+R4
+R3
+R5
+R6
+DEx4 work 12 neorv32_gpio 0 22 UzdHFQo@`HeH1X?DbTM=e2
+l56
+L34
+VMnR7BFdZcZdSohX?EIdMX3
+!s100 8QY0?R4<2XYUPAiWEBD4Z3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_gptmr
+R81
+R3
+R4
+R5
+R6
+R7
+Z84 8rtl/third_party/neorv32/rtl/core/neorv32_gptmr.vhd
+Z85 Frtl/third_party/neorv32/rtl/core/neorv32_gptmr.vhd
+l0
+L20
+Vzg<OEGL25V8>i99Sj8XFc3
+!s100 MVVXWYhGjYC=`WJ0SKX^?3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_gptmr_rtl
+R3
+R4
+R5
+R6
+DEx4 work 13 neorv32_gptmr 0 22 zg<OEGL25V8>i99Sj8XFc3
+l65
+L34
+Vm_Z69bd=Kc1oMf^T24D[j1
+!s100 W`Pb<KgRb@i8D_Gn3DWzO0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_gptmr_slice
+R81
+R4
+R5
+R6
+R7
+R84
+R85
+l0
+L218
+VFV4ZT<A^8L[@V>AAIg@mR3
+!s100 h3e@n7jSYGbO[iEZmji2d0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_gptmr_slice_rtl
+R4
+R5
+R6
+DEx4 work 19 neorv32_gptmr_slice 0 22 FV4ZT<A^8L[@V>AAIg@mR3
+l242
+L237
+VE40E1gz<>jDPf9X@YToP20
+!s100 XV;<?]EkHc3>T^^1AQL:b2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_imem
+R81
+R4
+R3
+R5
+R6
+R7
+Z86 8rtl/third_party/neorv32/rtl/core/neorv32_imem.vhd
+Z87 Frtl/third_party/neorv32/rtl/core/neorv32_imem.vhd
+l0
+L19
+V=^35]L9I9e2Z<ebE[0;[I1
+!s100 nlchjYiMgj0@GzhCC^cbd0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_imem_rtl
+R23
+R4
+R3
+R5
+R6
+DEx4 work 12 neorv32_imem 0 22 =^35]L9I9e2Z<ebE[0;[I1
+l63
+L41
+V@I84cgDI`KQ:Ih;?4c2ba1
+!s100 F<=3gdM>D8Z2<AazoIG^O1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Pneorv32_imem_image
+R5
+R6
+R81
+R7
+8rtl/third_party/neorv32/rtl/core/neorv32_imem_image.vhd
+Frtl/third_party/neorv32/rtl/core/neorv32_imem_image.vhd
+l0
+L4
+V]fId@E5]San<hPH05:0R[3
+!s100 O>YE?0NVh[40M`aaTgk=R3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_imem_rom
+R81
+Z88 DPx7 neorv32 18 neorv32_imem_image 0 22 ]fId@E5]San<hPH05:0R[3
+R3
+R4
+R5
+R6
+R7
+R86
+R87
+l0
+L138
+V^SdPa:nA5@bQ_1D>k[46D0
+!s100 5ENzMgNMo]CI5@F::6PC51
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_imem_rom_rtl
+R88
+R3
+R4
+R5
+R6
+DEx4 work 16 neorv32_imem_rom 0 22 ^SdPa:nA5@bQ_1D>k[46D0
+l156
+L151
+V[LN5?Uf7^3CeWC<nkmfz72
+!s100 W?M4LU0Fm80AoI?jT5`W52
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_neoled
+R81
+R3
+R4
+R5
+R6
+R7
+Z89 8rtl/third_party/neorv32/rtl/core/neorv32_neoled.vhd
+Z90 Frtl/third_party/neorv32/rtl/core/neorv32_neoled.vhd
+l0
+L18
+V7Z[91DUjF:J9VSlOWCZB62
+!s100 ?4]WXC5]_XPnMbLd1LLOL1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_neoled_rtl
+R60
+R3
+R4
+R5
+R6
+DEx4 work 14 neorv32_neoled 0 22 7Z[91DUjF:J9VSlOWCZB62
+l92
+L33
+VY^UPXU;7Pff]g9@n<VN8n0
+!s100 7;W:5OP>TG2aX07K9>obG0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_onewire
+R81
+R3
+R4
+R5
+R6
+R7
+Z91 8rtl/third_party/neorv32/rtl/core/neorv32_onewire.vhd
+Z92 Frtl/third_party/neorv32/rtl/core/neorv32_onewire.vhd
+l0
+L18
+VA7@Y60g]P<H8R2_dd=49U1
+!s100 ;2cNMkD889`hRji8ij70T3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_onewire_rtl
+R60
+R3
+R4
+R5
+R6
+DEx4 work 15 neorv32_onewire 0 22 A7@Y60g]P<H8R2_dd=49U1
+l125
+L34
+VeVz5Mh3e967<z:VmCZEWz3
+!s100 e=PTf:Zjj:OzVId`Y8JmY1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Pneorv32_package
+R4
+R5
+R6
+R81
+R7
+Z93 8rtl/third_party/neorv32/rtl/core/neorv32_package.vhd
+Z94 Frtl/third_party/neorv32/rtl/core/neorv32_package.vhd
+l0
+L15
+Vb@MQF[UL]iY4:nSMb7V<63
+!s100 <[C=R@EG_LOKQbF0XFg=f2
+R10
+33
+b1
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Bbody
+DPx4 work 15 neorv32_package 0 22 b@MQF[UL]iY4:nSMb7V<63
+R4
+R5
+R6
+l0
+L1261
+V>275S0ni=9dZ0ShDSnIW;2
+!s100 ?5QePz4WkiMbX6kCLESDf2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+nbody
+Eneorv32_prim_cnt
+R81
+R4
+R5
+R6
+R7
+Z95 8rtl/third_party/neorv32/rtl/core/neorv32_prim.vhd
+Z96 Frtl/third_party/neorv32/rtl/core/neorv32_prim.vhd
+l0
+L433
+V4OS]Kg_K6]QKABSmWCVaa0
+!s100 4EN_E;FoL0KjK7<o]ahme1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_prim_cnt_rtl
+R4
+R5
+R6
+DEx4 work 16 neorv32_prim_cnt 0 22 4OS]Kg_K6]QKABSmWCVaa0
+l456
+L450
+V^n@;5m;nP@YElLAIZfP;43
+!s100 3hfUJZ8D^lAF_@4_i`U8P0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_prim_fifo
+R81
+R4
+R5
+R6
+R7
+R95
+R96
+l0
+L19
+VEekWYWdbO4Hg]12P?KneJ3
+!s100 GdPJBI>N07U?1hOO00S=;3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_prim_fifo_rtl
+R4
+R5
+R6
+DEx4 work 17 neorv32_prim_fifo 0 22 EekWYWdbO4Hg]12P?KneJ3
+l54
+L43
+VjPFNzj0a=hA@eOKGTm?X41
+!s100 5`kgTk0]l7RJID<GX60KF2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_prim_mul
+R81
+R4
+R5
+R6
+R7
+R95
+R96
+l0
+L300
+V9:BN_z>bOXkOMd>SPlD5l0
+!s100 ;P79;NEC6OlaP:A<9?1AN0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_prim_mul_rtl
+R4
+R5
+R6
+DEx4 work 16 neorv32_prim_mul 0 22 9:BN_z>bOXkOMd>SPlD5l0
+l323
+L318
+V5Y24_`EOQXGaI`@N_K`N<1
+!s100 E`9bSA4V`J`EbiAT:LTCG0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_prim_spram
+R81
+R4
+R5
+R6
+R7
+R95
+R96
+l0
+L201
+VUV@@:7[023dA<Z3dkR=lg1
+!s100 <PS9aPnP8J2_K<AC_7hRH1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_prim_spram_rtl
+R4
+R5
+R6
+DEx4 work 18 neorv32_prim_spram 0 22 UV@@:7[023dA<Z3dkR=lg1
+l226
+L219
+V6DI>E`TK@MzY_D0_gBgQP3
+!s100 6k_?87S8O4FVa418<H5^K2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_pwm
+R81
+R3
+R4
+R5
+R6
+R7
+Z97 8rtl/third_party/neorv32/rtl/core/neorv32_pwm.vhd
+Z98 Frtl/third_party/neorv32/rtl/core/neorv32_pwm.vhd
+l0
+L21
+V6@j[a8TMWY9C4k70cm]ON0
+!s100 hzFF0S?0>kDNSdnkU7ALL1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_pwm_rtl
+R3
+R4
+R5
+R6
+DEx4 work 11 neorv32_pwm 0 22 6@j[a8TMWY9C4k70cm]ON0
+l66
+L35
+VRQH1XXOCmIP=[:^Y;Q6J]3
+!s100 4`A433RT>TBScQ@V9CQ:V1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_pwm_channel
+R81
+R4
+R5
+R6
+R7
+R97
+R98
+l0
+L186
+VBICO4a:1TL4aGS=]^VKW^1
+!s100 J4[RFFloSLI=N[ieC:Tl72
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_pwm_channel_rtl
+R4
+R5
+R6
+DEx4 work 19 neorv32_pwm_channel 0 22 BICO4a:1TL4aGS=]^VKW^1
+l211
+L206
+VjfBgoI=iXejK>5hLTQag81
+!s100 :2j3>mcVQ6hb@^cSIID9f0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_sdi
+R81
+R3
+R4
+R5
+R6
+R7
+Z99 8rtl/third_party/neorv32/rtl/core/neorv32_sdi.vhd
+Z100 Frtl/third_party/neorv32/rtl/core/neorv32_sdi.vhd
+l0
+L18
+Vhagi8HKY5dKOUY?[TdH:Q0
+!s100 Uhm94L9n?Z?fkNd;biZeL0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_sdi_rtl
+R60
+R3
+R4
+R5
+R6
+DEx4 work 11 neorv32_sdi 0 22 hagi8HKY5dKOUY?[TdH:Q0
+l93
+L35
+V^_@bPIA>A:WbHVl]TWh5O2
+!s100 H5CO?:c>?Ni<TSn;7^W7M1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_slink
+R81
+R3
+R4
+R5
+R6
+R7
+Z101 8rtl/third_party/neorv32/rtl/core/neorv32_slink.vhd
+Z102 Frtl/third_party/neorv32/rtl/core/neorv32_slink.vhd
+l0
+L18
+V[b1]b32Bj;;RhaP_]N?7F1
+!s100 D>0C>WM0XiAIl:VF>LG@e3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_slink_rtl
+R60
+R3
+R4
+R5
+R6
+DEx4 work 13 neorv32_slink 0 22 [b1]b32Bj;;RhaP_]N?7F1
+l94
+L45
+Vd4bPIJ@2[YMXKkQT?4a?T1
+!s100 R9>bAMZljG=ZXSoF3hhAi0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_smc
+R81
+R3
+R4
+R5
+R6
+R7
+Z103 8rtl/third_party/neorv32/rtl/core/neorv32_smc.vhd
+Z104 Frtl/third_party/neorv32/rtl/core/neorv32_smc.vhd
+l0
+L21
+V?34O5G[GLZ6IMdmcI@7aX1
+!s100 G=[fPa]TjbE0;O[boM]QY1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_smc_rtl
+R60
+R3
+R4
+R5
+R6
+DEx4 work 11 neorv32_smc 0 22 ?34O5G[GLZ6IMdmcI@7aX1
+l177
+L46
+V:1KiHZ@gB<@iQdl<5Toz32
+!s100 >;GB8U^V<8FV[<GP;Gk3G2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_smc_mac
+R81
+R4
+R5
+R6
+R7
+R103
+R104
+l0
+L459
+V<?BF2h^l_YZdlPnzZWWQW3
+!s100 djBWCdNXOhhHY43PT``W]2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_smc_mac_rtl
+R4
+R5
+R6
+DEx4 work 15 neorv32_smc_mac 0 22 <?BF2h^l_YZdlPnzZWWQW3
+l507
+L489
+VYZ_@f9=m_:5d8Vd400X6]2
+!s100 oZLQhVNbWA2e1==WDCEEg0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_smc_phy
+R81
+R4
+R5
+R6
+R7
+R103
+R104
+l0
+L679
+Vh[eJl<ZWTGoVHmJmNd=]@0
+!s100 LUjTh5`A^]^l;0ahkIQ5d1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_smc_phy_rtl
+R4
+R5
+R6
+DEx4 work 15 neorv32_smc_phy 0 22 h[eJl<ZWTGoVHmJmNd=]@0
+l709
+L700
+VVJLmRgJU5UFjn5XlRbM<50
+!s100 zUK^^E@@iX_^W[MLi]ILg1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_spi
+R81
+R3
+R4
+R5
+R6
+R7
+Z105 8rtl/third_party/neorv32/rtl/core/neorv32_spi.vhd
+Z106 Frtl/third_party/neorv32/rtl/core/neorv32_spi.vhd
+l0
+L18
+V6Xd<Afi6aC50KBF=BBT;j3
+!s100 kSFY:Sk6:5NabAe1c<VZU1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_spi_rtl
+R60
+R3
+R4
+R5
+R6
+DEx4 work 11 neorv32_spi 0 22 6Xd<Afi6aC50KBF=BBT;j3
+l109
+L36
+VXX>SJ[`9ZXCW`bFRCO<CC1
+!s100 @<dh`:M;^9V;01ezeeTa93
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_sys_clock
+R81
+R3
+R4
+R5
+R6
+R7
+Z107 8rtl/third_party/neorv32/rtl/core/neorv32_sys.vhd
+Z108 Frtl/third_party/neorv32/rtl/core/neorv32_sys.vhd
+l0
+L97
+VXKK]RBA^hiX?KENhQ`B1R1
+!s100 2^2E^WH0QVn^[4P1i3l>k2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_sys_clock_rtl
+R3
+R4
+R5
+R6
+DEx4 work 17 neorv32_sys_clock 0 22 XKK]RBA^hiX?KENhQ`B1R1
+l109
+L105
+V<EM?g[7df:Ean5fYodhFU3
+!s100 ASkC>PU6aaF66UocAf`gg2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_sys_reset
+R81
+R4
+R3
+R5
+R6
+R7
+R107
+R108
+l0
+L17
+VB:@ZYf0g0fL`@K<0[<HQ@1
+!s100 ;TWQb[ihM_FlNKW71jJhc0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_sys_reset_rtl
+R4
+R3
+R5
+R6
+DEx4 work 17 neorv32_sys_reset 0 22 B:@ZYf0g0fL`@K<0[<HQ@1
+l38
+L34
+VU4V<:O@gn<IiGi1UI?o]^1
+!s100 =QKXcc;>QgIA[J7=Y3AT`1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_sysinfo
+R81
+R3
+R4
+R5
+R6
+R7
+Z109 8rtl/third_party/neorv32/rtl/core/neorv32_sysinfo.vhd
+Z110 Frtl/third_party/neorv32/rtl/core/neorv32_sysinfo.vhd
+l0
+L18
+VR6eL<B3g5WV^za9mVI8Hn3
+!s100 V2l83i5VheXYag=gj4zRS2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_sysinfo_rtl
+R3
+R4
+R5
+R6
+DEx4 work 15 neorv32_sysinfo 0 22 R6eL<B3g5WV^za9mVI8Hn3
+l90
+L69
+V6@4Sc9h8]]m=KMC]jZ1A[0
+!s100 FkJjZIVN1l>hRJ`JN?Ri20
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_top
+R81
+R4
+R3
+R5
+R6
+R7
+Z111 8rtl/third_party/neorv32/rtl/core/neorv32_top.vhd
+Z112 Frtl/third_party/neorv32/rtl/core/neorv32_top.vhd
+l0
+L21
+VimE=;1lbJEcX2^GzeefVi0
+!s100 @QEgQE?mPfJCXeQbi=B>90
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_top_rtl
+DEx7 neorv32 16 neorv32_debug_dm 0 22 ]HX_clPXCMf;`:z0c]QaR0
+DEx7 neorv32 17 neorv32_debug_dtm 0 22 Ob@8Hb_V:5ZU6UMM?VTzf2
+DEx7 neorv32 15 neorv32_sysinfo 0 22 R6eL<B3g5WV^za9mVI8Hn3
+DEx7 neorv32 16 neorv32_tracebuf 0 22 DJ;3iHkDHFTeEQ`g?HUWD0
+DEx7 neorv32 13 neorv32_slink 0 22 [b1]b32Bj;;RhaP_]N?7F1
+DEx7 neorv32 15 neorv32_onewire 0 22 A7@Y60g]P<H8R2_dd=49U1
+DEx7 neorv32 13 neorv32_gptmr 0 22 zg<OEGL25V8>i99Sj8XFc3
+DEx7 neorv32 14 neorv32_neoled 0 22 7Z[91DUjF:J9VSlOWCZB62
+DEx7 neorv32 12 neorv32_trng 0 22 @FTeP?PEU`IakmzCGXYam3
+DEx7 neorv32 11 neorv32_pwm 0 22 6@j[a8TMWY9C4k70cm]ON0
+DEx7 neorv32 11 neorv32_twd 0 22 >03=Z@[z7WlJ>:Y0==4L72
+DEx7 neorv32 11 neorv32_twi 0 22 bH74jPN`[P1_88>Qzh[_S0
+DEx7 neorv32 11 neorv32_spi 0 22 6Xd<Afi6aC50KBF=BBT;j3
+DEx7 neorv32 12 neorv32_uart 0 22 PMoS;h8mOUJG0dO2:2iQ52
+DEx7 neorv32 13 neorv32_clint 0 22 FE:AeTF5Nb@0L7>zS=::l2
+DEx7 neorv32 11 neorv32_wdt 0 22 ZKTBdDG;AC4?3Rak1_Xag2
+DEx7 neorv32 12 neorv32_gpio 0 22 UzdHFQo@`HeH1X?DbTM=e2
+DEx7 neorv32 11 neorv32_sdi 0 22 hagi8HKY5dKOUY?[TdH:Q0
+DEx7 neorv32 21 neorv32_bus_io_switch 0 22 `=LZz:cOl59?7c0YOf1o=0
+DEx7 neorv32 12 neorv32_xbus 0 22 z^0S^1Xklg1f4F`KBA8hk2
+DEx7 neorv32 11 neorv32_smc 0 22 ?34O5G[GLZ6IMdmcI@7aX1
+DEx7 neorv32 19 neorv32_bus_gateway 0 22 5zf8i5j><750?iOk^2^n=0
+DEx7 neorv32 19 neorv32_bus_amo_rvs 0 22 Sna>7`hjMPn;Xfb56_fdY2
+DEx7 neorv32 19 neorv32_bus_amo_rmw 0 22 >IoAenf:IAK<0G92@7gDk0
+DEx7 neorv32 11 neorv32_dma 0 22 `YgZ0fkgdJJh=3oL7Td4m0
+R32
+DEx7 neorv32 20 neorv32_core_complex 0 22 KDVU^l@NF_onToYcn^EDA0
+DEx7 neorv32 17 neorv32_sys_clock 0 22 XKK]RBA^hiX?KENhQ`B1R1
+DEx7 neorv32 17 neorv32_sys_reset 0 22 B:@ZYf0g0fL`@K<0[<HQ@1
+R4
+R3
+R5
+R6
+DEx4 work 11 neorv32_top 0 22 imE=;1lbJEcX2^GzeefVi0
+l395
+L306
+VLh8IX>jdEG]Tg8@RZWLj;1
+!s100 Ald6@bQcaBN129hY8RIB<2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_tracebuf
+R81
+R3
+R4
+R5
+R6
+R7
+Z113 8rtl/third_party/neorv32/rtl/core/neorv32_tracebuf.vhd
+Z114 Frtl/third_party/neorv32/rtl/core/neorv32_tracebuf.vhd
+l0
+L18
+VDJ;3iHkDHFTeEQ`g?HUWD0
+!s100 TnfiVd5eR2<2nQM]AeRZV1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_tracebuf_rtl
+R60
+R3
+R4
+R5
+R6
+DEx4 work 16 neorv32_tracebuf 0 22 DJ;3iHkDHFTeEQ`g?HUWD0
+l84
+L34
+ViOfcK;XF@HIXjA;10ZRO^3
+!s100 Si??La?4B]:1B6Ii3zYXK0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_trng
+R81
+R3
+R4
+R5
+R6
+R7
+Z115 8rtl/third_party/neorv32/rtl/core/neorv32_trng.vhd
+Z116 Frtl/third_party/neorv32/rtl/core/neorv32_trng.vhd
+l0
+L20
+V@FTeP?PEU`IakmzCGXYam3
+!s100 n9FL1mPdm<@1^`E;T?=FO3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_trng_rtl
+R60
+R3
+R4
+R5
+R6
+DEx4 work 12 neorv32_trng 0 22 @FTeP?PEU`IakmzCGXYam3
+l91
+L36
+VVI2KcD4BgWbLgUoPS5fLV1
+!s100 QjNEC0FoNaYC<@2BZa^<M2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_twd
+R81
+R3
+R4
+R5
+R6
+R7
+Z117 8rtl/third_party/neorv32/rtl/core/neorv32_twd.vhd
+Z118 Frtl/third_party/neorv32/rtl/core/neorv32_twd.vhd
+l0
+L18
+V>03=Z@[z7WlJ>:Y0==4L72
+!s100 ^clnl6GQ?62mBbZ=KnL?e1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_twd_rtl
+R60
+R3
+R4
+R5
+R6
+DEx4 work 11 neorv32_twd 0 22 >03=Z@[z7WlJ>:Y0==4L72
+l128
+L36
+V]JeR4`UVMGK7@VN<VYF9`3
+!s100 cK257YT3cg7YhQY>8i2fm1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_twi
+R81
+R3
+R4
+R5
+R6
+R7
+Z119 8rtl/third_party/neorv32/rtl/core/neorv32_twi.vhd
+Z120 Frtl/third_party/neorv32/rtl/core/neorv32_twi.vhd
+l0
+L20
+VbH74jPN`[P1_88>Qzh[_S0
+!s100 MQdB6^=j[`6BLna=Ko30g2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_twi_rtl
+R60
+R3
+R4
+R5
+R6
+DEx4 work 11 neorv32_twi 0 22 bH74jPN`[P1_88>Qzh[_S0
+l115
+L38
+VOIeh=h9I^7PlR48S@hafz0
+!s100 lPal^l>Hg98bHoYkm?>OP0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_uart
+R81
+R3
+R4
+R5
+R6
+R7
+Z121 8rtl/third_party/neorv32/rtl/core/neorv32_uart.vhd
+Z122 Frtl/third_party/neorv32/rtl/core/neorv32_uart.vhd
+l0
+L26
+VPMoS;h8mOUJG0dO2:2iQ52
+!s100 Nz;M3[9QQY@T`=`Na4gB42
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_uart_rtl
+R60
+R3
+R4
+R5
+R6
+DEx4 work 12 neorv32_uart 0 22 PMoS;h8mOUJG0dO2:2iQ52
+l120
+L45
+V;GU25Hh]:heMSOiC^HV3b1
+!s100 EO43E_kboSel^3=W>Mm_n2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_wdt
+R81
+R3
+R4
+R5
+R6
+R7
+Z123 8rtl/third_party/neorv32/rtl/core/neorv32_wdt.vhd
+Z124 Frtl/third_party/neorv32/rtl/core/neorv32_wdt.vhd
+l0
+L18
+VZKTBdDG;AC4?3Rak1_Xag2
+!s100 jUiGDk5DfVc`>EH4Xb4k`3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_wdt_rtl
+R3
+R4
+R5
+R6
+DEx4 work 11 neorv32_wdt 0 22 ZKTBdDG;AC4?3Rak1_Xag2
+l65
+L31
+V0L^5=]0G:5Tb709;HLl051
+!s100 bNBg7zOmh?m<2_`7W?1hU1
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneorv32_xbus
+R81
+R4
+R3
+R5
+R6
+R7
+Z125 8rtl/third_party/neorv32/rtl/core/neorv32_xbus.vhd
+Z126 Frtl/third_party/neorv32/rtl/core/neorv32_xbus.vhd
+l0
+L20
+Vz^0S^1Xklg1f4F`KBA8hk2
+!s100 ;;fW@me5LKGL[`?Fe8=2E0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneorv32_xbus_rtl
+R18
+R4
+R3
+R5
+R6
+DEx4 work 12 neorv32_xbus 0 22 z^0S^1Xklg1f4F`KBA8hk2
+l50
+L44
+VGV>6IYBW_F8ZooCC`8nB61
+!s100 BnFJfoW5@2F3Ag>G3<Bmi0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneotrng
+R81
+R4
+R5
+R6
+R7
+R115
+R116
+l0
+L250
+VK=c??FXVQnWkTfRW2=n810
+!s100 1b1@SXgGTcm<b=z8JIE`c2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneotrng_rtl
+R4
+R5
+R6
+DEx4 work 7 neotrng 0 22 K=c??FXVQnWkTfRW2=n810
+l314
+L266
+V3;WR1YgMSOYL6L=2eJm3>2
+!s100 H@L]Ub0;jf0zJi99:^MRZ2
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Eneotrng_cell
+R81
+R5
+R6
+R7
+R115
+R116
+l0
+L425
+VBDS_5dN?Yg?^kdd0:3Zj41
+!s100 ;C1B<?keVk635?W5TCPmL3
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15
+Aneotrng_cell_rtl
+R5
+R6
+DEx4 work 12 neotrng_cell 0 22 BDS_5dN?Yg?^kdd0:3Zj41
+l447
+L439
+V4jYfm[i?DkeUlK?g@2c<:0
+!s100 Y0^[TZahEd1BkN>NYK23b0
+R10
+33
+!i10b 1
+R11
+R12
+R13
+R14
+R15

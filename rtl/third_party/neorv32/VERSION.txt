@@ -1,0 +1,7 @@
+NEORV32 hardware version 0x01130701 (1.13.7.1)
+Source tree previously synthesized with Quartus II 13.0.1 SP1:
+  C:\Users\ahmet\Desktop\ytu\senior\güz\ara proje\neorv32
+Only rtl/core VHDL files are vendored here.
+Quartus uses the VHDL core through rtl/soc/neorv32_cpu_wrap.vhd.
+ModelSim ASE cannot mix VHDL and Verilog, so simulation uses the
+GHDL-generated netlist rtl/soc/neorv32_cpu.v of the same configuration.

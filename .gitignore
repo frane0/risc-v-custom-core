@@ -1,6 +1,8 @@
 db/
 incremental_db/
 output_files/
+output_files_neorv32/
+sim/ghdl_build/
 simulation/
 work/
 transcript
