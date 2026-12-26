@@ -74,6 +74,7 @@ set_global_assignment -name VERILOG_FILE rtl/soc/soc_timer.v
 set_global_assignment -name VERILOG_FILE rtl/soc/soc_gpio.v
 set_global_assignment -name VERILOG_FILE rtl/soc/soc_qdec.v
 set_global_assignment -name VERILOG_FILE rtl/soc/soc_uart.v
+set_global_assignment -name VERILOG_FILE rtl/soc/soc_i2c.v
 set_global_assignment -name VERILOG_FILE rtl/soc/third_party/uart16550/raminfr.v
 set_global_assignment -name VERILOG_FILE rtl/soc/third_party/uart16550/uart_sync_flops.v
 set_global_assignment -name VERILOG_FILE rtl/soc/third_party/uart16550/uart_tfifo.v
@@ -83,8 +84,12 @@ set_global_assignment -name VERILOG_FILE rtl/soc/third_party/uart16550/uart_rece
 set_global_assignment -name VERILOG_FILE rtl/soc/third_party/uart16550/uart_regs.v
 set_global_assignment -name VERILOG_FILE rtl/soc/third_party/uart16550/uart_wb.v
 set_global_assignment -name VERILOG_FILE rtl/soc/third_party/uart16550/uart_top.v
+set_global_assignment -name VERILOG_FILE rtl/soc/third_party/i2c/i2c_master_bit_ctrl.v
+set_global_assignment -name VERILOG_FILE rtl/soc/third_party/i2c/i2c_master_byte_ctrl.v
+set_global_assignment -name VERILOG_FILE rtl/soc/third_party/i2c/i2c_master_top.v
 set_global_assignment -name SEARCH_PATH rtl/include
 set_global_assignment -name SEARCH_PATH rtl/soc/third_party/uart16550
+set_global_assignment -name SEARCH_PATH rtl/soc/third_party/i2c
 set_global_assignment -name SDC_FILE "RISC-V_Custom_Core.sdc"
 
 # DE2 50 MHz clock and active-low push buttons (KEY[0] is the reset)
@@ -118,8 +123,9 @@ set_location_assignment PIN_V2 -to SW[17]
 set_location_assignment PIN_C25 -to UART_RXD
 set_location_assignment PIN_B25 -to UART_TXD
 
-# GPIO_0 header (JP1), 3.3 V LVTTL: BNO055 on UART0, telemetry on UART1,
-# quadrature encoders through 5 V -> 3.3 V level shifting
+# GPIO_0 header (JP1), 3.3 V LVTTL: UART0 pins stay mapped, telemetry on
+# UART1, quadrature encoders through 5 V -> 3.3 V level shifting, BNO055 on
+# open-drain I2C.
 set_location_assignment PIN_D25 -to IMU_TX
 set_location_assignment PIN_J22 -to IMU_RX
 set_location_assignment PIN_E26 -to IMU_RESET_N
@@ -129,6 +135,8 @@ set_location_assignment PIN_F23 -to ENC0_A
 set_location_assignment PIN_J21 -to ENC0_B
 set_location_assignment PIN_J20 -to ENC1_A
 set_location_assignment PIN_F25 -to ENC1_B
+set_location_assignment PIN_F26 -to IMU_SDA
+set_location_assignment PIN_N18 -to IMU_SCL
 
 # DE2 red LEDs
 set_location_assignment PIN_AE23 -to LEDR[0]

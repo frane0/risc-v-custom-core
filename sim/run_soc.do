@@ -8,6 +8,7 @@ vmap work work
 
 vlog -work work -timescale 1ns/1ps \
     +incdir+rtl/include +incdir+rtl/soc/third_party/uart16550 \
+    +incdir+rtl/soc/third_party/i2c \
     rtl/soc/third_party/uart16550/raminfr.v \
     rtl/soc/third_party/uart16550/uart_sync_flops.v \
     rtl/soc/third_party/uart16550/uart_tfifo.v \
@@ -40,6 +41,10 @@ vlog -work work -timescale 1ns/1ps \
     rtl/soc/soc_gpio.v \
     rtl/soc/soc_qdec.v \
     rtl/soc/soc_uart.v \
+    rtl/soc/third_party/i2c/i2c_master_bit_ctrl.v \
+    rtl/soc/third_party/i2c/i2c_master_byte_ctrl.v \
+    rtl/soc/third_party/i2c/i2c_master_top.v \
+    rtl/soc/soc_i2c.v \
     rtl/soc/soc_top.v \
     tb/soc_tb.v
 
@@ -55,6 +60,25 @@ if {$qdec_errors != 0} {
     quit -code 1
 }
 echo "Quadrature regression passed"
+quit -sim
+
+vlog -work work -timescale 1ns/1ps +incdir+rtl/soc/third_party/i2c \
+    rtl/soc/third_party/i2c/i2c_master_bit_ctrl.v \
+    rtl/soc/third_party/i2c/i2c_master_byte_ctrl.v \
+    rtl/soc/third_party/i2c/i2c_master_top.v \
+    rtl/soc/soc_i2c.v \
+    tb/i2c_tb.v
+
+vsim -c work.i2c_tb
+onbreak {resume}
+run -all
+
+set i2c_errors [examine -radix decimal /i2c_tb/error_count]
+if {$i2c_errors != 0} {
+    echo "I2C regression failed with $i2c_errors errors"
+    quit -code 1
+}
+echo "I2C regression passed"
 quit -sim
 
 vsim -c work.soc_tb

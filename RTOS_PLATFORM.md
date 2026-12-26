@@ -138,7 +138,7 @@ Reset bırakıldığında:
 3. BSS, yığın, `gp` (kullanılıyorsa)
 4. Kontrollü IMU açılışı isteniyorsa `gpio_out[31] ← 1` (BNO055’i reset’te tut)
 5. Gerekirse PMP
-6. Timer, UART, encoder (`irq_status` W1C ile temizle), IRQ denetleyicisi (UART ve encoder enable bitleri)
+6. Timer, UART, I2C, encoder (`irq_status` W1C ile temizle), IRQ denetleyicisi (UART, encoder ve I2C enable bitleri)
 7. `mie` ve `mstatus.MIE`
 8. İlk U görevine `MPP=U` + `MRET`, veya M’de RTOS ana döngüsü
 
@@ -296,7 +296,7 @@ Exception’dan sonra aynı komutu yeniden denemek için `mepc` olduğu gibi bı
 |---|---|
 | Timer (MTI) | `mtimecmp`’yi `mtime`’dan büyük bir değere çekmek |
 | Software (MSI) | IRQ denetleyicisi `MSIP` bitini 0 yazmak |
-| External (MEI) | IRQ `pending` içindeki kaynağa göre: UART’ta IIR/LSR/RBR ile nedeni gidermek; encoder’da sayaçları okuyup `irq_status` bitlerini W1C ile temizlemek |
+| External (MEI) | IRQ `pending` içindeki kaynağa göre: UART’ta IIR/LSR/RBR ile nedeni gidermek; encoder’da sayaçları okuyup `irq_status` bitlerini W1C ile temizlemek; I2C’de komut yazmacına IACK yazmak |
 
 Seviye kesme olduğu için kaynak duruyorsa `MRET` sonrası aynı kesme yeniden alınır.
 
@@ -397,11 +397,12 @@ Haritada olmayan her veri adresi load/store access fault üretir. Fetch yalnızc
 | `0x0000_0000`–`0x0000_7FFF` | 32 KiB | RAM (kod + veri + yığın) |
 | `0x1000_0000` | 16 B | IRQ denetleyicisi |
 | `0x1000_0010` | 16 B | Makine zamanlayıcısı |
-| `0x1000_1000` | 32 B | UART0 — BNO055 |
+| `0x1000_1000` | 32 B | UART0 — pinler duruyor; IMU artık I2C kullanır |
 | `0x1000_2000` | 32 B | UART1 — telemetri |
 | `0x1000_3000` | 32 B | UART2 — DE2 RS-232 konsol |
 | `0x1000_4000` | 8 B | GPIO |
 | `0x1000_5000` | 32 B | Quadrature decoder |
+| `0x1000_6000` | 32 B | I2C master — BNO055 |
 
 DE2 üzerindeki harici SRAM (512 KiB) ve SDRAM bu sürümde haritada yoktur. 32 KiB, RTOS + görevler + yığınlar için toplam bütçedir.
 
@@ -415,7 +416,7 @@ MMIO bölgeleri 4 KiB sayfa olarak ayrılmıştır; her sayfada yalnızca yukar�
 
 ## 9. IRQ denetleyicisi (`0x1000_0000`)
 
-Standart PLIC veya CLINT yoktur. Bu blok UART ve encoder kesmelerini `mip.MEIP` altında toplar ve `mip.MSIP` üretir.
+Standart PLIC veya CLINT yoktur. Bu blok UART, encoder ve I2C kesmelerini `mip.MEIP` altında toplar ve `mip.MSIP` üretir.
 
 | Ofset | Adres | Erişim | Anlam |
 |---|---|---|---|
@@ -432,8 +433,9 @@ Kaynak bitleri:
 | 2 | UART2 (`int`) |
 | 3 | Encoder 0 |
 | 4 | Encoder 1 |
+| 5 | I2C master (`wb_inta_o`) |
 
-`pending` yazmacı kaynak hatlarının o andaki seviyesini gösterir; yazılım bu yazmaca yazarak temizleyemez. UART temizliği UART tarafında, encoder temizliği quadrature `irq_status` yazmacında yapılır.
+`pending` yazmacı kaynak hatlarının o andaki seviyesini gösterir; yazılım bu yazmaca yazarak temizleyemez. UART temizliği UART tarafında, encoder temizliği quadrature `irq_status` yazmacında, I2C temizliği komut yazmacındaki IACK ile yapılır.
 
 `MEIP = |(pending & enable)`. Enable reset’te 0’dır.
 
@@ -490,7 +492,7 @@ Tabanlar:
 
 | UART | Taban | Kart bağlantısı |
 |---|---|---|
-| UART0 | `0x1000_1000` | BNO055 |
+| UART0 | `0x1000_1000` | kullanılmıyor; pinler GPIO_0[1:0] üzerinde duruyor |
 | UART1 | `0x1000_2000` | Telemetri |
 | UART2 | `0x1000_3000` | DE2 RS-232 |
 
@@ -528,7 +530,7 @@ Modem pinleri karta bağlı değildir. CTS/DSR/RI/DCD girişleri 0’dır. Akı�
 
 Kesme hattı seviye olarak IRQ denetleyicisine gider. İşleyici IIR’yi okuyup nedeni ayırmalı, RBR’yi boşaltmalı veya LSR’yi okuyarak hattı düşürmelidir. IIR bit 0 = 0 ise kesme bekliyordur (standart 16550).
 
-BNO055 UART kipi: 115200 8N1. Sensör reset’i GPIO bit 31 ile yapılır (aşağıda).
+UART0 hâlâ haritada ve pinlerde durur. BNO055 bu sürümde I2C ile konuşur (aşağıda). Sensör reset’i GPIO bit 31 ile yapılır.
 
 ---
 
@@ -607,7 +609,35 @@ Hızlı motorda her x4 adım ayrı kesme üretir. İşleyici kısa tutulmalı, a
 
 ---
 
-## 14. Kart pinleri (yazılımın bilmesi gerekenler)
+## 14. I2C master (`0x1000_6000`)
+
+OpenCores I2C master. BNO055 bu bloğa bağlıdır. Yazmaçlar 4 bayt aralıklıdır; veri `[7:0]` içindedir. `lw`/`sw` veya `lbu`/`sb` kullanın. Her erişim 2 wait cycle alır.
+
+| Ofset | Adres | Yazma | Okuma |
+|---|---|---|---|
+| `+0x00` | `0x1000_6000` | PRERlo | PRERlo |
+| `+0x04` | `0x1000_6004` | PRERhi | PRERhi |
+| `+0x08` | `0x1000_6008` | CTR | CTR |
+| `+0x0C` | `0x1000_600C` | TXR | RXR |
+| `+0x10` | `0x1000_6010` | CR | SR |
+
+CTR: bit 7 = EN (çekirdeği aç), bit 6 = IEN (kesme). Komut vermeden önce EN=1 olmalıdır.
+
+CR bitleri: 7 STA, 6 STO, 5 RD, 4 WR, 3 ACK (1 = NACK gönder), 0 IACK.
+
+SR bitleri: 7 RxACK (0 = slave ACK verdi), 6 BUSY, 5 AL, 1 TIP, 0 IF.
+
+100 kHz için `PRER = 47` (`PRERlo=47`, `PRERhi=0`) 24.074 MHz’de. Formül: `PRER = clk/(5*SCL) - 1`.
+
+TIP yalnızca RD/WR sırasında 1’dir. Yalnız STO komutu TIP kurmaz; tamamlanmayı SR.IF ile bekleyin. IF, CR’ye IACK yazılarak temizlenir. IEN=1 ise aynı olay IRQ denetleyicisinde bit 5’i kaldırır.
+
+BNO055 saat uzatması (clock stretching) kullanır; master SCL’nin slave tarafından düşük tutulmasını bekler. 7-bit adres: çoğu GY-BNO055’te ADR düşük/boş ise `0x28`, ADR yüksek ise `0x29`. Yazılım her iki adresi de deneyebilir. CHIP_ID yazmacı `0x00`, beklenen değer `0xA0`. Bu aşamada sürücü yoktur; sözleşme donanımı tarif eder.
+
+I2C hatları açık drain’dir. FPGA yalnızca düşük sürer; boşta pull-up gerekir.
+
+---
+
+## 15. Kart pinleri (yazılımın bilmesi gerekenler)
 
 GPIO 3.3 V LVTTL’dir.
 
@@ -616,27 +646,29 @@ GPIO 3.3 V LVTTL’dir.
 | Saat | `CLOCK_50` | 50 MHz; çekirdek 24.074 MHz |
 | Reset | `KEY[0]` | |
 | UART2 | DE2 `UART_RXD` / `UART_TXD` | RS-232 |
-| UART0 TX/RX | GPIO_0 `[0]` / `[1]` | BNO055 |
+| UART0 TX/RX | GPIO_0 `[0]` / `[1]` | pinler duruyor; IMU I2C kullanır |
 | BNO055 reset_n | GPIO_0 `[2]` | `!gpio_out[31]` |
 | UART1 TX/RX | GPIO_0 `[3]` / `[4]` | Telemetri |
 | ENC0 A/B | GPIO_0 `[5]` / `[6]` | |
 | ENC1 A/B | GPIO_0 `[7]` / `[8]` | |
+| BNO055 SDA | GPIO_0 `[9]` | açık drain, JP1 pin 10 |
+| BNO055 SCL | GPIO_0 `[10]` | açık drain, JP1 pin 13 |
 
-BNO055 UART kipi için PS1=1, PS0=0 olmalıdır. Pololu benzeri 5 V encoder çıkışları 3.3 V’a indirilmelidir.
+GY-BNO055 I2C için PS jumper pad’leri kapalı kalmalıdır. VIN 3.3 V. SDA/SCL’de kart pull-up’ı yoksa 3.3 V’a 4.7 kΩ. Pololu benzeri 5 V encoder çıkışları 3.3 V’a indirilmelidir.
 
 ---
 
-## 15. Bellek ve MMIO erişim kuralları
+## 16. Bellek ve MMIO erişim kuralları
 
 - MMIO’yu `volatile` kabul edin.
 - 32-bit çevre birimlerine hizalı `lw`/`sw` kullanın.
-- UART’a `lbu`/`sb` veya `lw`/`sw` kullanın; veri `[7:0]`’dadır.
+- UART ve I2C’ye `lbu`/`sb` veya `lw`/`sw` kullanın; veri `[7:0]`’dadır.
 - Haritasız adrese erişim trap’tir; “0 okunur” varsaymayın.
 - Cihaz yazmaçlarını U görevine açmak PMP kararıdır; varsayılan güvenli yol sürücüleri M’de tutmaktır.
 
 ---
 
-## 16. RTOS için önerilen yazılım iskeleti
+## 17. RTOS için önerilen yazılım iskeleti
 
 Bu bir zorunlu tasarım değildir; donanımın izin verdiği asgari iskelettir.
 
@@ -646,7 +678,7 @@ Bu bir zorunlu tasarım değildir; donanımın izin verdiği asgari iskelettir.
 
 **Tick:** `mtimecmp` ile periyodik MTI. İşleyici zamanlayıcıyı çalıştırır.
 
-**Sürücü kesmeleri:** MEI altında UART0/1/2 ve encoder 0/1. İşleyici IRQ `pending` okur; UART için IIR, encoder için `irq_status` işler.
+**Sürücü kesmeleri:** MEI altında UART0/1/2, encoder 0/1 ve I2C. İşleyici IRQ `pending` okur; UART için IIR, encoder için `irq_status`, I2C için SR.IF / IACK işler.
 
 **GPIO / düğme:** tick içinde veya ayrı bir M görevinde yoklama. Encoder için yoklama gerekmez.
 
@@ -658,7 +690,7 @@ Bu bir zorunlu tasarım değildir; donanımın izin verdiği asgari iskelettir.
 
 ---
 
-## 17. Sık sorulan sorular
+## 18. Sık sorulan sorular
 
 **Hangi `-march` kullanılmalı?**  
 `rv32im_zicsr_zicntr`. `c`, `a`, `f`, `d` eklemeyin.
@@ -715,7 +747,7 @@ Evet. Quadrature bloğu her geçerli adımda veya hatada pending kurar; IRQ dene
 Hayır. `gpio_in` yoklanır.
 
 **Hangi UART IMU, hangisi telemetri?**  
-UART0 = BNO055, UART1 = telemetri, UART2 = RS-232 konsol.
+IMU artık I2C (`0x1000_6000`) kullanır. UART0 pinleri durur ama IMU’ya bağlı değildir. UART1 = telemetri, UART2 = RS-232 konsol.
 
 **115200 için divisor nedir?**  
 13.
@@ -743,7 +775,7 @@ Bu depoda hazır bir C akışı yoktur. RTOS projesi kendi derleme, linker beti�
 
 ---
 
-## 18. Bu sürümde bilinçli olarak yok sayılanlar
+## 19. Bu sürümde bilinçli olarak yok sayılanlar
 
 Yazılım bunlara güvenmemelidir:
 

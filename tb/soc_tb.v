@@ -24,8 +24,13 @@ module soc_tb;
     reg         enc0_b;
     reg         enc1_a;
     reg         enc1_b;
+    wire        i2c_scl;
+    wire        i2c_sda;
     wire        trap_valid;
     wire [31:0] trap_cause;
+
+    pullup(i2c_scl);
+    pullup(i2c_sda);
 
     integer     error_count;
     reg  [7:0]  received;
@@ -47,6 +52,8 @@ module soc_tb;
         .enc0_b(enc0_b),
         .enc1_a(enc1_a),
         .enc1_b(enc1_b),
+        .i2c_scl(i2c_scl),
+        .i2c_sda(i2c_sda),
         .trap_valid(trap_valid),
         .trap_cause(trap_cause)
     );
@@ -215,7 +222,7 @@ module soc_tb;
         expect_value({28'd0, dut.qdec.irq_status}, 32'h9, "encoder events stay pending");
         expect_value({31'd0, dut.qdec.irq0}, 32'd1, "enc0 irq follows pending");
         expect_value({31'd0, dut.qdec.irq1}, 32'd1, "enc1 irq follows pending");
-        expect_value({27'd0, dut.irq_ctrl.sources}, 32'h18, "IRQ pending shows enc0 and enc1");
+        expect_value({26'd0, dut.irq_ctrl.sources}, 32'h18, "IRQ pending shows enc0 and enc1");
 
         expect_value({31'd0, trap_valid}, 32'd1, "interrupts were taken");
         expect_value(trap_cause, 32'h8000000b, "first trap is the UART1 interrupt");

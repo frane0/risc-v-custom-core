@@ -19,6 +19,7 @@ module soc_bus_interconnect (
     output wire        select_uart2,
     output wire        select_gpio,
     output wire        select_qdec,
+    output wire        select_i2c,
 
     input  wire [31:0] ram_read_data,
     input  wire        ram_ready,
@@ -35,7 +36,9 @@ module soc_bus_interconnect (
     input  wire [31:0] gpio_read_data,
     input  wire        gpio_ready,
     input  wire [31:0] qdec_read_data,
-    input  wire        qdec_ready
+    input  wire        qdec_ready,
+    input  wire [31:0] i2c_read_data,
+    input  wire        i2c_ready
 );
 
     wire [3:0] page = address[15:12];
@@ -43,8 +46,8 @@ module soc_bus_interconnect (
     wire in_ram = (address[31:`SOC_RAM_ADDR_BITS+2] == 0);
     wire in_io  = (address[31:16] == `SOC_IO_PREFIX);
 
-    // UARTs and the quadrature decoder have 8 register slots at a 4-byte
-    // stride; IRQ, timer and GPIO have 4.
+    // UARTs, the quadrature decoder and the I2C master have 8 register slots
+    // at a 4-byte stride; IRQ, timer and GPIO have 4.
     wire hit_ram   = in_ram;
     wire hit_irq   = in_io && (page == `SOC_PAGE_SYSTEM) && (address[11:4] == 8'h00);
     wire hit_timer = in_io && (page == `SOC_PAGE_SYSTEM) && (address[11:4] == 8'h01);
@@ -53,9 +56,10 @@ module soc_bus_interconnect (
     wire hit_uart2 = in_io && (page == `SOC_PAGE_UART2)  && (address[11:5] == 7'h00);
     wire hit_gpio  = in_io && (page == `SOC_PAGE_GPIO)   && (address[11:4] == 8'h00);
     wire hit_qdec  = in_io && (page == `SOC_PAGE_QDEC)   && (address[11:5] == 7'h00);
+    wire hit_i2c   = in_io && (page == `SOC_PAGE_I2C)    && (address[11:5] == 7'h00);
 
     assign access_fault = !(hit_ram || hit_irq || hit_timer || hit_uart0 || hit_uart1 ||
-                            hit_uart2 || hit_gpio || hit_qdec);
+                            hit_uart2 || hit_gpio || hit_qdec || hit_i2c);
 
     assign select_ram   = request && hit_ram;
     assign select_irq   = request && hit_irq;
@@ -65,6 +69,7 @@ module soc_bus_interconnect (
     assign select_uart2 = request && hit_uart2;
     assign select_gpio  = request && hit_gpio;
     assign select_qdec  = request && hit_qdec;
+    assign select_i2c   = request && hit_i2c;
 
     always @(*) begin
         read_data = 32'd0;
@@ -93,6 +98,9 @@ module soc_bus_interconnect (
         end else if (hit_qdec) begin
             read_data = qdec_read_data;
             ready     = qdec_ready;
+        end else if (hit_i2c) begin
+            read_data = i2c_read_data;
+            ready     = i2c_ready;
         end
     end
 

@@ -23,6 +23,9 @@ module soc_top #(
     input  wire        enc1_a,
     input  wire        enc1_b,
 
+    inout  wire        i2c_scl,
+    inout  wire        i2c_sda,
+
     output wire        trap_valid,
     output wire [31:0] trap_cause
 );
@@ -48,10 +51,13 @@ module soc_top #(
     // Slave selects and responses
     wire        select_ram,   select_irq,   select_timer, select_uart0;
     wire        select_uart1, select_uart2, select_gpio,  select_qdec;
+    wire        select_i2c;
     wire [31:0] ram_read_data,   irq_read_data,   timer_read_data, uart0_read_data;
     wire [31:0] uart1_read_data, uart2_read_data, gpio_read_data,  qdec_read_data;
+    wire [31:0] i2c_read_data;
     wire        ram_ready,   irq_ready,   timer_ready, uart0_ready;
     wire        uart1_ready, uart2_ready, gpio_ready,  qdec_ready;
+    wire        i2c_ready;
     wire [`SOC_IRQ_SOURCES-1:0] irq_sources;
 
     rv32_core #(
@@ -122,6 +128,7 @@ module soc_top #(
         .select_uart2(select_uart2),
         .select_gpio(select_gpio),
         .select_qdec(select_qdec),
+        .select_i2c(select_i2c),
         .ram_read_data(ram_read_data),
         .ram_ready(ram_ready),
         .irq_read_data(irq_read_data),
@@ -137,7 +144,9 @@ module soc_top #(
         .gpio_read_data(gpio_read_data),
         .gpio_ready(gpio_ready),
         .qdec_read_data(qdec_read_data),
-        .qdec_ready(qdec_ready)
+        .qdec_ready(qdec_ready),
+        .i2c_read_data(i2c_read_data),
+        .i2c_ready(i2c_ready)
     );
 
     soc_irq_ctrl irq_ctrl (
@@ -239,6 +248,20 @@ module soc_top #(
         .enc1_b(enc1_b),
         .irq0(irq_sources[`SOC_IRQ_ENC0]),
         .irq1(irq_sources[`SOC_IRQ_ENC1])
+    );
+
+    soc_i2c i2c (
+        .clk(clk),
+        .reset(reset),
+        .select(select_i2c),
+        .address(data_address[4:2]),
+        .write_data(data_write_data),
+        .write_strobe(data_write_strobe),
+        .read_data(i2c_read_data),
+        .ready(i2c_ready),
+        .irq(irq_sources[`SOC_IRQ_I2C]),
+        .scl(i2c_scl),
+        .sda(i2c_sda)
     );
 
 endmodule

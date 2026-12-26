@@ -2,6 +2,7 @@
 //   gpio_out[17:0]  -> LEDR          gpio_in[17:0]  <- SW
 //   gpio_out[26:18] -> LEDG          gpio_in[20:18] <- KEY[3:1], pressed = 1
 //   gpio_out[31]    -> BNO055 reset (1 holds the sensor in reset)
+//   IMU_SDA/IMU_SCL -> BNO055 I2C, open-drain on GPIO_0[9]/[10]
 module RISC_V_Custom_Core (
     input  wire        CLOCK_50,
     input  wire [3:0]  KEY,
@@ -21,7 +22,10 @@ module RISC_V_Custom_Core (
     input  wire        ENC0_A,
     input  wire        ENC0_B,
     input  wire        ENC1_A,
-    input  wire        ENC1_B
+    input  wire        ENC1_B,
+
+    inout  wire        IMU_SDA,
+    inout  wire        IMU_SCL
 );
 
     reg  [1:0]  reset_synchronizer;
@@ -65,6 +69,8 @@ module RISC_V_Custom_Core (
         .enc0_b(ENC0_B),
         .enc1_a(ENC1_A),
         .enc1_b(ENC1_B),
+        .i2c_scl(IMU_SCL),
+        .i2c_sda(IMU_SDA),
         .trap_valid(),
         .trap_cause()
     );
