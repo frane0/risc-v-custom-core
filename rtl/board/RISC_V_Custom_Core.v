@@ -49,7 +49,7 @@ module RISC_V_Custom_Core (
     assign reset = !reset_synchronizer[1];
 
     soc_top #(
-        .INIT_FILE("programs/soc_demo.hex")
+        .INIT_FILE("programs/kernel.hex")
     ) soc (
         .clk(core_clock),
         .reset(reset),
