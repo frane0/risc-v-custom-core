@@ -67,6 +67,7 @@ vlog -work work -timescale 1ns/1ps +incdir+rtl/soc/third_party/i2c \
     rtl/soc/third_party/i2c/i2c_master_byte_ctrl.v \
     rtl/soc/third_party/i2c/i2c_master_top.v \
     rtl/soc/soc_i2c.v \
+    tb/i2c_slave_model.v \
     tb/i2c_tb.v
 
 vsim -c work.i2c_tb

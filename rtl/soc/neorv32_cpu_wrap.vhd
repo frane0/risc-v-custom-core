@@ -12,6 +12,7 @@ entity neorv32_cpu_wrap is
     irq_msi_i  : in  std_ulogic;
     irq_mti_i  : in  std_ulogic;
     irq_mei_i  : in  std_ulogic;
+    mtime_i    : in  std_ulogic_vector(63 downto 0);
     xbus_adr_o : out std_ulogic_vector(31 downto 0);
     xbus_dat_o : out std_ulogic_vector(31 downto 0);
     xbus_we_o  : out std_ulogic;
@@ -58,8 +59,9 @@ begin
       xbus_dat_i => xbus_dat_i,
       xbus_ack_i => xbus_ack_i,
       xbus_err_i => xbus_err_i,
-      irq_msi_i  => irq_msi_i,
-      irq_mti_i  => irq_mti_i,
-      irq_mei_i  => irq_mei_i
+      irq_msi_i   => irq_msi_i,
+      irq_mti_i   => irq_mti_i,
+      irq_mei_i   => irq_mei_i,
+      mtime_ext_i => mtime_i
     );
 end architecture;

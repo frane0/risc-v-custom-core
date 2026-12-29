@@ -21972,7 +21972,8 @@ module neorv32_top_Bneorv32_top_rtl_Lneorv32_24074074_1_0_1_0_0_4_0_64_16384_819
    output [63:0] mtime_time_o,
    input  irq_msi_i,
    input  irq_mti_i,
-   input  irq_mei_i);
+   input  irq_mei_i,
+   input  [63:0] mtime_ext_i);
   (* src="rtl/third_party/neorv32/rtl/core/neorv32_top.vhd:21.8" *) wire n44;
   (* src="rtl/third_party/neorv32/rtl/core/neorv32_top.vhd:21.8" *) wire [63:0] n45;
   (* src="rtl/third_party/neorv32/rtl/core/neorv32_top.vhd:21.8" *) wire [31:0] n46;
@@ -22970,7 +22971,7 @@ module neorv32_top_Bneorv32_top_rtl_Lneorv32_24074074_1_0_1_0_0_4_0_64_16384_819
   /*# rtl/third_party/neorv32/rtl/core/neorv32_top.vhd:389:15 */
   assign msi = irq_msi_i; // (signal)
   /*# rtl/third_party/neorv32/rtl/core/neorv32_top.vhd:392:10 */
-  assign mtime = 64'b0000000000000000000000000000000000000000000000000000000000000000; // (signal)
+  assign mtime = mtime_ext_i; // SoC mtime when CLINT is disabled
   /*# rtl/third_party/neorv32/rtl/core/neorv32_top.vhd:504:5 */
   (* src="rtl/third_party/neorv32/rtl/core/neorv32_top.vhd:504.5" *) neorv32_sys_reset_Bneorv32_sys_reset_rtl_Lneorv32 soc_generators_sys_reset_inst (
     .clk_i(clk_i),
@@ -24018,6 +24019,7 @@ module neorv32_cpu_wrap
    input  irq_msi_i,
    input  irq_mti_i,
    input  irq_mei_i,
+   input  [63:0] mtime_i,
    output [31:0] xbus_adr_o,
    output [31:0] xbus_dat_o,
    output xbus_we_o,
@@ -24181,6 +24183,7 @@ module neorv32_cpu_wrap
     .irq_msi_i(irq_msi_i),
     .irq_mti_i(irq_mti_i),
     .irq_mei_i(irq_mei_i),
+    .mtime_ext_i(mtime_i),
     .rstn_ocd_o(),
     .rstn_wdt_o(),
     .\trace_cpu0_o[valid] (),

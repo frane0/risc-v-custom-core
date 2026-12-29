@@ -296,6 +296,9 @@ entity neorv32_top is
     -- Machine timer system time (available if IO_CLINT_EN = true) --
     mtime_time_o   : out std_ulogic_vector(63 downto 0);                     -- current system time
 
+    -- External mtime when the internal CLINT is disabled --
+    mtime_ext_i    : in  std_ulogic_vector(63 downto 0) := (others => '0');  -- SoC mtime for time CSR
+
     -- CPU interrupts --
     irq_msi_i      : in  std_ulogic := 'L';                                  -- machine software interrupt, available if IO_CLINT_EN = false
     irq_mti_i      : in  std_ulogic := 'L';                                  -- machine timer interrupt, available if IO_CLINT_EN = false
@@ -1204,9 +1207,9 @@ begin
     clint_disabled:
     if not IO_CLINT_EN generate
       iodev_rsp(IODEV_CLINT) <= rsp_terminate_c;
-      mtime                  <= (others => '0');
-      mtime_lo               <= (others => '0');
-      mtime_time_o           <= (others => '0');
+      mtime                  <= mtime_ext_i;
+      mtime_lo               <= mtime_ext_i(31 downto 0);
+      mtime_time_o           <= mtime_ext_i;
       mti                    <= (others => irq_mti_i); -- [TODO] individual top ports for dual-core w/o internal CLINT
       msi                    <= (others => irq_msi_i); -- [TODO] individual top ports for dual-core w/o internal CLINT
     end generate;

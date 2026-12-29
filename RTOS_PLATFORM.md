@@ -749,6 +749,9 @@ Hayır. `gpio_in` yoklanır.
 **Hangi UART IMU, hangisi telemetri?**  
 IMU artık I2C (`0x1000_6000`) kullanır. UART0 pinleri durur ama IMU’ya bağlı değildir. UART1 = telemetri, UART2 = RS-232 konsol.
 
+**I2C/BNO055 kartta nasıl yoklanır?**  
+`programs/i2c_demo.hex` bağımsız bir bring-up imajıdır. LEDR[7:0] CHIP_ID, [8] 0x28 ACK, [9] 0x29 ACK, [10] ID=0xA0, [11] hiç ACK yok, [12] timeout; LEDG[0] test bitti. UART2 aynı sonucu 115200 8N1 basar. Kart şu an `kernel.hex` yükler; bu testi çalıştırmak için `INIT_FILE` geçici olarak `programs/i2c_demo.hex` yapılmalı veya Quartus ile bellek imajı güncellenmelidir. SW[0] kapalıyken 700 ms POR beklenir.
+
 **115200 için divisor nedir?**  
 13.
 

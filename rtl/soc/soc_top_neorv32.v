@@ -70,6 +70,7 @@ module soc_top_neorv32 #(
         .irq_msi_i(software_irq),
         .irq_mti_i(timer_irq),
         .irq_mei_i(external_irq),
+        .mtime_i(mtime),
         .xbus_adr_o(xbus_adr),
         .xbus_dat_o(xbus_dat_o),
         .xbus_we_o(xbus_we),
